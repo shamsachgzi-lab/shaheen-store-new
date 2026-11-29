@@ -4688,8 +4688,9 @@ function openPurchaseInvoiceEditor(encodedKey){
   if(Math.abs(weight-1148.8)>.000001||Math.abs(goods-93350)>.000001)return alert("د رسید ټول وزن یا د جنسونو قیمت له اصلي حساب سره برابر نه دی؛ هېڅ بدلون ونه شو.");
   const backup=rows.map(x=>({...x}));
   const priorExpenseTotal=rows.reduce((n,x)=>n+Number(x.expenseShare||0),0);
+  const hadPriorAllocation=priorExpenseTotal>0.01;
   const alreadyAllocated=Math.abs(priorExpenseTotal-total)<0.01&&rows.every(x=>Number(x.expenseShare)>0);
-  const costBackup=values.map((v,i)=>{const p=db.products.find(z=>String(z.id)===String(v.productId)),line=rows[i];return {p,cost:Number(p?.cost)||0,qty:Number(p?.qty)||0,baseCost:Number.isFinite(Number(line.expenseCostBase))?Number(line.expenseCostBase):null,baseQty:Number.isFinite(Number(line.expenseCostBaseQty))?Number(line.expenseCostBaseQty):null};});
+  const costBackup=values.map((v,i)=>{const p=db.products.find(z=>String(z.id)===String(v.productId)),line=rows[i],hasBase=line.expenseCostBase!==undefined&&line.expenseCostBase!==null&&Number.isFinite(Number(line.expenseCostBase)),hasBaseQty=line.expenseCostBaseQty!==undefined&&line.expenseCostBaseQty!==null&&Number.isFinite(Number(line.expenseCostBaseQty));return {p,cost:Number(p?.cost)||0,qty:Number(p?.qty)||0,baseCost:hasBase?Number(line.expenseCostBase):null,baseQty:hasBaseQty?Number(line.expenseCostBaseQty):null};});
   const costCanUpdate=values.map((v,i)=>{
    const b=costBackup[i];if(!b.p||b.qty+0.000001<v.qty||b.qty<=0)return false;
    const laterSale=(db.sales||[]).some(s=>String(s.date||"")>="2026-11-29"&&(s.items||[]).some(it=>String(it.pid)===String(v.productId)));
@@ -4708,14 +4709,14 @@ function openPurchaseInvoiceEditor(encodedKey){
     const laborShare=i===rows.length-1?labor-laborAllocated:labor*ratio;
     allocated+=share;companyAllocated+=companyShare;truckAllocated+=truckShare;laborAllocated+=laborShare;
     const goodsLine=v.qty*v.price;
-    if(!alreadyAllocated&&old.expenseCostBase==null){old.expenseCostBase=costBackup[i].cost;old.expenseCostBaseQty=costBackup[i].qty;}
+    if(!hadPriorAllocation&&old.expenseCostBase==null){old.expenseCostBase=costBackup[i].cost;old.expenseCostBaseQty=costBackup[i].qty;}
     old.goodsTotal=goodsLine;old.expenseShare=share;old.companyFreightShare=companyShare;old.transportExpenseShare=companyShare;old.truckFreightShare=truckShare;old.laborExpenseShare=laborShare;old.otherExpenseShare=truckShare+laborShare;old.weightKg=w;old.unitWeightKg=v.unitWeight;old.price=v.price+share/v.qty;old.total=goodsLine+share;
    });
    let updatedCosts=0,skippedCosts=0;
    costBackup.forEach((b,i)=>{
     if(!costCanUpdate[i]){skippedCosts++;return;}
     const v=values[i],line=rows[i];
-    if(alreadyAllocated&&b.baseCost===null){skippedCosts++;return;}
+    if(hadPriorAllocation&&b.baseCost===null){skippedCosts++;return;}
     const baseCost=b.baseCost===null?b.cost:b.baseCost,baseQty=b.baseQty===null?b.qty:b.baseQty;
     const oldQty=Math.max(0,baseQty-v.qty),landed=v.price+(total*(v.qty*v.unitWeight/weight))/v.qty;
     b.p.cost=(oldQty*baseCost+v.qty*landed)/Math.max(baseQty,0.000001);updatedCosts++;
