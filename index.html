@@ -4405,34 +4405,7 @@ function printSale(id){
 
 
 
-<script id="SHAHEEN_FINAL_PRODUCT_RENDER_RECOVERY_V1">
-(function(){
- function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
- function render(){
-  try{
-   if(typeof db==="undefined"||!db||!Array.isArray(db.products))return;
-   var box=document.getElementById("productList"),count=document.getElementById("productCount");
-   if(!box)return;
-   var products=db.products.filter(function(p){return p&&typeof p==="object";});
-   var q=(document.getElementById("productSearch")?.value||"").trim().toLowerCase();
-   var rows=products.filter(function(p){return String(p.name||"").toLowerCase().includes(q)||String(p.code||"").toLowerCase().includes(q);});
-   if(count)count.textContent=products.length+" جنس";
-   box.innerHTML=rows.map(function(p){
-    var unit=p.tradeUnit||p.unit||"واحد",qty=Number(p.qty)||0;
-    var cost=Number(p.cost)||0,retail=Number(p.retailPrice??p.retail??p.price??p.salePrice)||0;
-    var wholesale=Number(p.wholesalePrice??p.wholesale??p.bulkPrice)||0;
-    var image=p.image?'<img class="product-thumb" alt="د جنس عکس" src="'+esc(p.image)+'">':'<div class="product-thumb product-no-image">📦</div>';
-    var actions='<div class="actions">'+(typeof window.editProduct==="function"?'<button class="gray" onclick="editProduct(\''+esc(p.id)+'\')">سمون</button>':'')+(typeof window.changeProductImage==="function"?'<button class="gray" onclick="changeProductImage(\''+esc(p.id)+'\')">عکس بدلول</button>':'')+(typeof window.deleteProduct==="function"?'<button class="red" onclick="deleteProduct(\''+esc(p.id)+'\')">حذف</button>':'')+'</div>';
-    return '<div class="item product-list-item">'+image+'<div class="product-list-info"><b>'+esc(p.name||"بې نومه جنس")+'</b><div>موجودي: <b>'+qty.toLocaleString("en-US",{maximumFractionDigits:3})+' '+esc(unit)+'</b></div><div>پېرود: '+cost.toLocaleString("en-US",{maximumFractionDigits:3})+' AFN · عمده: '+wholesale.toLocaleString("en-US")+' · پرچون: '+retail.toLocaleString("en-US")+'</div><div>کوډ: '+esc(p.code||"-")+'</div>'+actions+'</div></div>';
-   }).join("")||"<p>جنس نشته</p>";
-  }catch(e){console.error("Final product renderer recovery:",e);}
- }
- window.renderProducts=render;
- function bind(){var input=document.getElementById("productSearch");if(input&&!input.dataset.shaheenFinalBound){input.dataset.shaheenFinalBound="1";input.addEventListener("input",render);}render();}
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();
- window.addEventListener("pageshow",render);
-})();
-</script>
+
 
 </body></html>';
  printWindow.onload=function(){try{printWindow.focus();}catch(e){console.error('Receipt focus error:',e);}};
