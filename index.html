@@ -4384,7 +4384,134 @@ function printSale(id){
  '<section class="totals"><div><span>ټول مبلغ</span><b>'+money(subtotal)+'</b></div><div><span>تخفیف</span><b>'+money(discount)+'</b></div><div class="grand"><span>وروستی مبلغ</span><b>'+money(total)+'</b></div><div class="paid"><span>ورکړل شوي</span><b>'+money(paid)+'</b></div><div class="debt"><span>د دې فاکتور پور</span><b>'+money(debt)+'</b></div><div class="debt"><span>مخکینی پور</span><b>'+money(previousDebt)+'</b></div><div class="debt grand"><span>اوسنی ټول پور</span><b>'+money(currentTotalDebt)+'</b></div></section>'+
  note+'<footer class="thanks">مننه چې له شاهین فروشگاه مو پېرود وکړ!</footer><div class="footer">'+shop+' · AFN · 58mm</div></main>'+
  
- '<script>async function shareReceiptLocal(format){try{if(typeof window.html2canvas!=="function"){await new Promise((resolve,reject)=>{var sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";sc.onload=resolve;sc.onerror=()=>reject(new Error("د عکس کتابتون پورته نه شو؛ انټرنېټ وګوره"));document.head.appendChild(sc);});}var canvas=await window.html2canvas(document.querySelector(".invoice"),{scale:2,backgroundColor:"#ffffff",useCORS:true});var blob,name,mime;if(format==="pdf"){if(!(window.jspdf&&window.jspdf.jsPDF)){await new Promise((resolve,reject)=>{var sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";sc.onload=resolve;sc.onerror=()=>reject(new Error("د PDF کتابتون پورته نه شو"));document.head.appendChild(sc);});}var h=canvas.height*58/canvas.width;var pdf=new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:[58,h]});pdf.addImage(canvas.toDataURL("image/jpeg",0.95),"JPEG",0,0,58,h);blob=pdf.output("blob");name="Shaheen-"+Date.now()+".pdf";mime="application/pdf";}else{blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));name="Shaheen-"+Date.now()+".png";mime="image/png";}if(!blob)throw new Error("فایل جوړ نه شو");var file=new File([blob],name,{type:mime});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"د خرڅلاو رسید"});}else{var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);alert("فایل ښکته شو؛ له Files څخه یې شریک کړه");}}catch(e){if(e.name!=="AbortError")alert("د شریکولو ستونزه: "+(e.message||e));}}<\\/script></body></html>';
+ '<script>async function shareReceiptLocal(format){try{if(typeof window.html2canvas!=="function"){await new Promise((resolve,reject)=>{var sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";sc.onload=resolve;sc.onerror=()=>reject(new Error("د عکس کتابتون پورته نه شو؛ انټرنېټ وګوره"));document.head.appendChild(sc);});}var canvas=await window.html2canvas(document.querySelector(".invoice"),{scale:2,backgroundColor:"#ffffff",useCORS:true});var blob,name,mime;if(format==="pdf"){if(!(window.jspdf&&window.jspdf.jsPDF)){await new Promise((resolve,reject)=>{var sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";sc.onload=resolve;sc.onerror=()=>reject(new Error("د PDF کتابتون پورته نه شو"));document.head.appendChild(sc);});}var h=canvas.height*58/canvas.width;var pdf=new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:[58,h]});pdf.addImage(canvas.toDataURL("image/jpeg",0.95),"JPEG",0,0,58,h);blob=pdf.output("blob");name="Shaheen-"+Date.now()+".pdf";mime="application/pdf";}else{blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));name="Shaheen-"+Date.now()+".png";mime="image/png";}if(!blob)throw new Error("فایل جوړ نه شو");var file=new File([blob],name,{type:mime});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"د خرڅلاو رسید"});}else{var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);alert("فایل ښکته شو؛ له Files څخه یې شریک کړه");}}catch(e){if(e.name!=="AbortError")alert("د شریکولو ستونزه: "+(e.message||e));}}<\\/script>
+<!-- SHAHEEN PURCHASE EXPENSE DEBT MANAGEMENT V1 -->
+<style id="shaheen-purchase-expense-debt-v1">
+.purchase-expense-debt-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.purchase-expense-debt-card{border:1px solid #d7e2ef;border-radius:13px;background:#fff;padding:12px;text-align:right;box-shadow:0 2px 7px #1720330a}
+.purchase-expense-debt-card.truck{background:#f0f6ff;border-color:#b7d1f2}
+.purchase-expense-debt-card.labor{background:#f3fbf5;border-color:#b9dfc5}
+.purchase-expense-debt-card b{display:block;font-size:13px}
+.purchase-expense-debt-card strong{display:block;font-size:17px;margin:7px 0;direction:ltr;text-align:right}
+.purchase-expense-debt-card button{width:100%;background:#1769d2;color:#fff}
+.purchase-debt-overlay{position:fixed;inset:0;z-index:100100;background:#f3f6fb;overflow:auto;padding:0 0 28px;direction:rtl}
+.purchase-debt-head{position:sticky;top:0;z-index:2;background:#124b9e;color:white;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.purchase-debt-head h2{font-size:18px;margin:0}
+.purchase-debt-head button{background:#fff;color:#124b9e}
+.purchase-debt-body{max-width:720px;margin:12px auto;padding:0 12px}
+.purchase-debt-stat{background:white;border:1px solid #dce5ef;border-radius:13px;padding:13px;margin-bottom:10px}
+.purchase-debt-stat strong{font-size:22px;display:block;margin-top:5px}
+.purchase-debt-row{background:white;border:1px solid #dce5ef;border-radius:12px;padding:12px;margin:9px 0}
+.purchase-debt-row .meta{font-size:12px;color:#64748b;line-height:1.9}
+.purchase-debt-row .amounts{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0;font-weight:800}
+.purchase-debt-row button{width:100%;background:#0b8a5a;color:#fff;margin-top:6px}
+.purchase-debt-form{background:white;border:1px solid #cbd9e8;border-radius:14px;padding:14px;margin-top:12px}
+.purchase-debt-form label{display:block;margin:10px 0 4px}
+.purchase-debt-form input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font-size:18px}
+.purchase-debt-form .save{width:100%;background:#087747;color:#fff;margin-top:12px;padding:14px}
+.purchase-debt-form .cancel{width:100%;background:#e8eef7;color:#26354a;margin-top:7px}
+@media(max-width:380px){.purchase-expense-debt-card{padding:9px}.purchase-expense-debt-card strong{font-size:15px}}
+</style>
+<script id="shaheen-purchase-expense-debt-v1-script">
+(function(){
+ const oldRenderPurchases=window.renderPurchases;
+ const oldUpdateDashboard=window.updateDashboard;
+ const oldRenderCapitalPage=window.renderCapitalPage;
+ const fmt=n=>typeof money==="function"?money(n):Number(n||0).toLocaleString("en-US")+" AFN";
+ const outstanding=x=>Math.max(0,Number(x.amount||0)-Number(x.paid||0));
+ const records=type=>(Array.isArray(db.purchaseExpenseDebts)?db.purchaseExpenseDebts:[]).filter(x=>x.type===type&&outstanding(x)>0.0001);
+ const total=type=>records(type).reduce((n,x)=>n+outstanding(x),0);
+ const allOutstanding=()=>total("truck")+total("labor");
+ function removeOldInlinePanel(box){
+  if(!box)return;
+  [...box.children].forEach(el=>{if((el.textContent||"").includes("د پېرود مصارفو پاتې پورونه"))el.remove();});
+ }
+ function summaryHtml(){
+  return '<div class="purchase-expense-debt-summary">'+
+   '<div class="purchase-expense-debt-card truck"><b>🚛 د غټ موټر ټول پاتې پور</b><strong>'+fmt(total("truck"))+'</strong><button type="button" onclick="openPurchaseExpenseDebtPage(\'truck\')">د موټر پورونه خلاص کړه</button></div>'+
+   '<div class="purchase-expense-debt-card labor"><b>👷 د کاریګرو ټول پاتې پور</b><strong>'+fmt(total("labor"))+'</strong><button type="button" onclick="openPurchaseExpenseDebtPage(\'labor\')">د کاریګرو پورونه خلاص کړه</button></div>'+
+   '</div>';
+ }
+ window.renderPurchases=function(){
+  if(typeof oldRenderPurchases==="function")oldRenderPurchases();
+  const box=document.getElementById("purchasesList");if(!box)return;
+  removeOldInlinePanel(box);
+  const summary=document.createElement("div");summary.innerHTML=summaryHtml();
+  box.insertBefore(summary.firstElementChild,box.firstChild);
+ };
+ window.openPurchaseExpenseDebtPage=function(type){
+  type=type==="labor"?"labor":"truck";
+  document.getElementById("purchaseExpenseDebtPage")?.remove();
+  const title=type==="truck"?"🚛 د غټ موټر پورونه":"👷 د کاریګرو مزدوري";
+  const list=records(type).slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
+  const sum=total(type);
+  const overlay=document.createElement("section");overlay.id="purchaseExpenseDebtPage";overlay.className="purchase-debt-overlay";
+  overlay.innerHTML='<header class="purchase-debt-head"><div><small>شاهین فروشگاه · د خرید مصارف</small><h2>'+title+'</h2></div><button type="button" onclick="closePurchaseExpenseDebtPage()">✕ بېرته</button></header><main class="purchase-debt-body"><div class="purchase-debt-stat"><span>د ټولو رسیدونو پاتې مجموعه</span><strong>'+fmt(sum)+'</strong><small>یوازې نه ورکړل شوې پیسې دلته حسابېږي.</small></div><div id="purchaseExpenseDebtRows">'+(list.length?list.map(x=>{
+   const paid=Number(x.paid||0),amount=Number(x.amount||0),remaining=outstanding(x);
+   const history=(x.payments||[]).map(p=>'<div>ورکړه: '+fmt(p.amount)+' · '+safe(p.date||"")+'</div>').join("");
+   return '<article class="purchase-debt-row"><b>🧾 رسید: '+safe(x.invoice||"—")+'</b><div class="meta">نېټه: '+safe(displayDate(x.date||""))+'<br>ډول: '+(type==="truck"?"د غټ موټر کرایه":"د کاریګرو مزدوري")+'</div><div class="amounts"><span>ټول: '+fmt(amount)+'</span><span>ورکړل: '+fmt(paid)+'</span><span>پاتې: '+fmt(remaining)+'</span></div>'+(history?'<details><summary>د ورکړې تاریخچه</summary>'+history+'</details>':"")+'<button type="button" onclick="openExpenseDebtPaymentPage(\''+safe(x.id)+'\')">د دې رسید پیسې ورکړه</button></article>';
+  }).join(""):'<div class="purchase-debt-row">دا مهال پاتې پور نشته.</div>')+'</div></main>';
+  document.body.appendChild(overlay);
+ };
+ window.closePurchaseExpenseDebtPage=function(){document.getElementById("purchaseExpenseDebtPage")?.remove();};
+ window.openExpenseDebtPaymentPage=function(id){
+  const x=(db.purchaseExpenseDebts||[]).find(v=>String(v.id)===String(id));if(!x)return alert("د پور رسید ونه موندل شو");
+  const remaining=outstanding(x);
+  document.getElementById("purchaseExpenseDebtPayment")?.remove();
+  const overlay=document.createElement("section");overlay.id="purchaseExpenseDebtPayment";overlay.className="purchase-debt-overlay";
+  overlay.innerHTML='<header class="purchase-debt-head"><div><small>د پور ادا کول</small><h2>'+(x.type==="truck"?"🚛 د غټ موټر پیسې":"👷 د کاریګرو پیسې")+'</h2></div><button type="button" onclick="document.getElementById(\'purchaseExpenseDebtPayment\')?.remove()">✕ بېرته</button></header><main class="purchase-debt-body"><div class="purchase-debt-stat">رسید: <b>'+safe(x.invoice||"—")+'</b><br>اوسنی پاتې پور: <strong>'+fmt(remaining)+'</strong><br>په صندوق کې نغدې: <b>'+fmt(db.cash||0)+'</b></div><div class="purchase-debt-form"><label>څومره پیسې ورکوې؟ (AFN)</label><input id="purchaseExpenseDebtPayAmount" type="number" min="0.01" max="'+remaining+'" step="any" value="'+remaining+'"><button class="save" type="button" onclick="savePurchaseExpenseDebtPayment(\''+safe(x.id)+'\')">✓ پیسې ورکړه او حساب ثبت کړه</button><button class="cancel" type="button" onclick="document.getElementById(\'purchaseExpenseDebtPayment\')?.remove()">بېرته</button></div></main>';
+  document.body.appendChild(overlay);
+ };
+ window.savePurchaseExpenseDebtPayment=function(id){
+  const debt=(db.purchaseExpenseDebts||[]).find(x=>String(x.id)===String(id));if(!debt)return alert("د پور ریکارډ ونه موندل شو");
+  const remaining=outstanding(debt),input=document.getElementById("purchaseExpenseDebtPayAmount");
+  const amount=Number(String(input?.value||"").replace(/,/g,""));
+  if(!Number.isFinite(amount)||amount<=0||amount>remaining+0.0001)return alert("د ورکړې اندازه سمه ولیکه؛ له پاتې پور څخه زیاته نه شي کېدای");
+  if(amount>Number(db.cash||0))return alert("په صندوق کې کافي نغدې پیسې نشته");
+  const oldCash=Number(db.cash||0),oldPaid=Number(debt.paid||0),oldDebt=debt.debt;
+  if(!Array.isArray(debt.payments))debt.payments=[];
+  db.cash=oldCash-amount;debt.paid=oldPaid+amount;debt.debt=Math.max(0,Number(debt.amount||0)-debt.paid);
+  debt.payments.push({amount,date:today(),createdAt:Date.now()});
+  try{
+   saveDB();document.getElementById("purchaseExpenseDebtPayment")?.remove();openPurchaseExpenseDebtPage(debt.type);refreshAll();renderCapitalPage();
+   alert("پیسې ورکړل شوې. پاتې پور: "+fmt(outstanding(debt)));
+  }catch(e){
+   db.cash=oldCash;debt.paid=oldPaid;debt.debt=oldDebt;debt.payments.pop();
+   alert("ورکړه خوندي نه شوه؛ پخوانی حساب وساتل شو.");
+  }
+ };
+ window.payPurchaseExpenseDebt=function(id){window.openExpenseDebtPaymentPage(id);};
+ window.updateDashboard=function(){
+  if(typeof oldUpdateDashboard==="function")oldUpdateDashboard();
+  const stock=(db.products||[]).reduce((n,p)=>n+Number(p.qty||0)*Number(p.cost||0),0);
+  const receivables=(db.customers||[]).reduce((n,c)=>n+Number(c.debt||0),0);
+  const payables=(db.suppliers||[]).reduce((n,s)=>n+Number(s.debt||0),0);
+  const saraf=sarafTotals();
+  const capital=Number(db.cash||0)+stock+receivables+Number(saraf.held||0)-payables-Number(saraf.owed||0)-allOutstanding();
+  const el=document.getElementById("capital");if(el)el.textContent=fmt(capital);
+ };
+ window.renderCapitalPage=function(){
+  if(typeof oldRenderCapitalPage==="function")oldRenderCapitalPage();
+  const stock=(db.products||[]).reduce((n,p)=>n+Number(p.qty||0)*Number(p.cost||0),0);
+  const receivables=(db.customers||[]).reduce((n,c)=>n+Number(c.debt||0),0);
+  const payables=(db.suppliers||[]).reduce((n,s)=>n+Number(s.debt||0),0);
+  const saraf=sarafTotals();
+  const capital=Number(db.cash||0)+stock+receivables+Number(saraf.held||0)-payables-Number(saraf.owed||0)-allOutstanding();
+  const totalEl=document.getElementById("capitalPageTotal");if(totalEl)totalEl.textContent=fmt(capital);
+  const breakTotal=document.getElementById("capitalBreakTotal");if(breakTotal)breakTotal.textContent=fmt(capital);
+  const anchor=document.getElementById("capitalBreakPayables");
+  if(anchor&&anchor.parentElement&&!document.getElementById("capitalPurchaseExpenseDebts")){
+   const row=document.createElement("div");row.id="capitalPurchaseExpenseDebts";row.innerHTML='<span>د موټر او کاریګرو پاتې پور</span><b>'+fmt(-allOutstanding())+'</b>';
+   anchor.parentElement.insertBefore(row,anchor.nextSibling);
+  }else if(document.getElementById("capitalPurchaseExpenseDebts")){
+   document.querySelector("#capitalPurchaseExpenseDebts b").textContent=fmt(-allOutstanding());
+  }
+ };
+ document.addEventListener("DOMContentLoaded",()=>{try{window.renderPurchases();}catch(e){}});
+})();
+</script>
+
+</body></html>';
  printWindow.onload=function(){try{printWindow.focus();}catch(e){console.error('Receipt focus error:',e);}};
  printWindow.document.open();
  printWindow.document.write(html);
