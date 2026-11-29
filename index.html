@@ -4691,7 +4691,8 @@ function openPurchaseInvoiceEditor(encodedKey){
   const oldCompanyCashPaid=first.paymentSource==="saraf"?0:oldPaid;
   const newCompanyCashPaid=first.paymentSource==="saraf"?0:paid;
   const oldCashOut=oldCompanyCashPaid+oldTruckPaid+oldLaborPaid,newCashOut=newCompanyCashPaid+truckPaid+laborPaid,cashDelta=oldCashOut-newCashOut;
-  const oldInvoiceDebt=receipt?Number(receipt.amount??oldDebt):oldDebt;
+  // د رسید په سرلیک کې amount کله ناکله زوړ/ناسم وي؛ د همدې رسید د کرښو ثبت شوی پور لومړیتوب لري، څو د عرضه کوونکي ټول حساب د زړې شمېرې له امله منفي نه شي.
+  const oldInvoiceDebt=oldDebt>0?oldDebt:Number(receipt?.amount||0);
   if(cashDelta<0&&-cashDelta>Number(db.cash||0))return alert("په صندوق کې د دې زیاتې ورکړې/مصارفو لپاره کافي پیسې نشته");
   const oldById=new Map();rows.forEach(x=>{const id=String(x.productId);const v=oldById.get(id)||{qty:0,goods:0,expense:0,rows:[]};v.qty+=Number(x.stockQty??(Number(x.qty)||0)*(Number(x.unitFactor)||1));v.goods+=Number(x.goodsTotal??((Number(x.qty)||0)*(Number(x.price)||0)));v.expense+=Number(x.expenseShare||0);v.rows.push(x);oldById.set(id,v);});
   const newById=new Map();let totalWeight=0;newRows.forEach(x=>{const factor=saleFactorForUnit(x.product,x.unit);if(!Number.isFinite(factor)||factor<=0)throw new Error("د "+x.product.name+" واحد بدلولو ضریب سم نه دی");const stockQty=x.qty*factor,weight=x.qty*x.unitWeight;totalWeight+=weight;const v=newById.get(String(x.productId))||{product:x.product,qty:0,goods:0,weight:0,lines:[]};v.qty+=stockQty;v.goods+=x.qty*x.price;v.weight+=weight;v.lines.push({...x,factor,stockQty,weight});newById.set(String(x.productId),v);});
