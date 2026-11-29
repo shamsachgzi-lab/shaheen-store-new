@@ -1212,6 +1212,31 @@ button.account-cycle-action:active{transform:translateY(2px)!important;box-shado
 #customers #customersList .customer-row-debt{padding:7px 9px;border-radius:10px;background:#edf4fa}
 #customers #customersList .customer-row-actions{display:flex;flex-wrap:wrap;gap:6px}
 
+
+/* د نوي مشتری ثبتول په جلا بشپړه صفحه کې */
+#customers.customer-form-open{position:relative;min-height:100vh}
+#customers.customer-form-open> :not(#customerFormPanel){display:none!important}
+#customers.customerFormOpen{}
+#customers #customerFormPanel:not(.hidden){
+ display:block!important;position:fixed!important;inset:0!important;z-index:9999!important;
+ width:100%!important;height:100%!important;max-height:100dvh!important;overflow-y:auto!important;
+ margin:0!important;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))!important;
+ border:0!important;border-radius:0!important;background:#f5f8fc!important;
+ box-shadow:none!important;overscroll-behavior:contain
+}
+#customers #customerFormPanel .customer-form-head{
+ position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+ gap:12px;margin:-4px -4px 18px;padding:12px 4px;background:#f5f8fc;
+ border-bottom:1px solid #dce6ef
+}
+#customers #customerFormPanel .customer-form-head h3{margin:4px 0;color:#123b5a;font-size:20px}
+#customers #customerFormPanel>label{display:block;margin:13px 0 6px;font-weight:750;color:#29445c}
+#customers #customerFormPanel input,#customers #customerFormPanel select{
+ width:100%;min-height:46px;padding:10px 12px;border:1px solid #cfdae5;border-radius:11px;background:#fff;font-size:16px
+}
+#customers #customerFormPanel .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#customers #customerFormPanel #addCustomerBtn{width:100%;min-height:48px;margin-top:18px;border-radius:12px;font-weight:800}
+
 </style>
 <style>
 .month-overview{margin:10px 0;padding:12px;border:1px solid #d7e1ec;border-radius:12px;background:#f8fbff}
