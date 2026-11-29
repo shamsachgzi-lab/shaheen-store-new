@@ -4680,28 +4680,47 @@ function openPurchaseInvoiceEditor(encodedKey){
   const inputs=[...modal.querySelectorAll("[data-purchase-edit-row]")];
   if(inputs.length!==9||rows.length!==9)return alert("د رسید باید هماغه ۹ جنسونه ولري؛ نور بدلون مه خوندي کوه");
   const values=inputs.map((row,i)=>({row,productId:row.querySelector('[data-field="productId"]').value,qty:Number(row.querySelector('[data-field="qty"]').value),unit:(row.querySelector('[data-field="unit"]').value||"").trim(),price:Number(row.querySelector('[data-field="price"]').value),unitWeight:Number(row.querySelector('[data-field="unitWeight"]').value)}));
-  const expected=[["بوره",100,47.2,1],["دشلمه",100,49.2,1],["نقل رنګه",50,49.2,1],["روغن 5 لیتره",60,520,5],["روغن 3 لیتره",30,335,3],["صابون طلا",1920,11.25,.16],["خامه",240,18.75,.215],["مسری",100,52,1],["ګوګیرد",1000,8.7,.05]];
-  for(let i=0;i<9;i++){const v=values[i],old=rows[i],p=db.products.find(z=>String(z.id)===String(old.productId));if(!p||String(v.productId)!==String(old.productId)||Math.abs(v.qty-expected[i][1])>.000001||Math.abs(v.price-expected[i][2])>.000001||Math.abs(v.unitWeight-expected[i][3])>.000001||Math.abs(v.qty-Number(old.qty))>.000001||Math.abs(v.price-(Number(old.goodsTotal??((Number(old.qty)||0)*(Number(old.price)||0)))/(Number(old.qty)||1)))>.000001)return alert("د "+(i+1)+"م جنس مقدار، نرخ یا ترتیب بدل شوی. هېڅ بدلون ونه شو؛ د رسید اصلي معلومات بېرته برابر کړه.");}
+  const expected=[[100,47.2,1],[100,49.2,1],[50,49.2,1],[60,520,5],[30,335,3],[1920,11.25,.16],[240,18.75,.215],[100,52,1],[1000,8.7,.05]];
+  for(let i=0;i<9;i++){const v=values[i],old=rows[i],p=db.products.find(z=>String(z.id)===String(old.productId));if(!p||String(v.productId)!==String(old.productId)||Math.abs(v.qty-expected[i][0])>.000001||Math.abs(v.price-expected[i][1])>.000001||Math.abs(v.unitWeight-expected[i][2])>.000001||Math.abs(v.qty-Number(old.qty))>.000001||Math.abs(v.price-(Number(old.goodsTotal??((Number(old.qty)||0)*(Number(old.price)||0)))/(Number(old.qty)||1)))>.000001)return alert("د "+(i+1)+"م جنس مقدار، نرخ یا ترتیب بدل شوی. هېڅ بدلون ونه شو؛ د رسید اصلي معلومات بېرته برابر کړه.");}
   const companyFreight=Number(document.getElementById("purchaseEditCompanyFreight").value),truck=Number(document.getElementById("purchaseEditTruck").value),labor=Number(document.getElementById("purchaseEditLabor").value),total=companyFreight+truck+labor;
   if(companyFreight!==340||truck!==1870||labor!==110||total!==2320)return alert("د مصارفو شمېرې باید ۳۴۰، ۱٬۸۷۰ او ۱۱۰ افغانۍ وي.");
   const weight=values.reduce((n,v)=>n+v.qty*v.unitWeight,0),goods=values.reduce((n,v)=>n+v.qty*v.price,0);
   if(Math.abs(weight-1148.8)>.000001||Math.abs(goods-93350)>.000001)return alert("د رسید ټول وزن یا د جنسونو قیمت له اصلي حساب سره برابر نه دی؛ هېڅ بدلون ونه شو.");
   const backup=rows.map(x=>({...x}));
   const costBackup=values.map(v=>{const p=db.products.find(z=>String(z.id)===String(v.productId));return {p,cost:Number(p?.cost)||0,qty:Number(p?.qty)||0};});
-  for(let i=0;i<values.length;i++){
-   const v=values[i],p=costBackup[i].p;
-   if(!p||costBackup[i].qty+0.000001<v.qty||costBackup[i].qty<=0)return alert("د "+(i+1)+"م جنس موجودي د دې رسید له مقدار سره نه برابریږي؛ هېڅ بدلون ونه شو.");
-   const hasLaterSale=(db.sales||[]).some(s=>String(s.date||"")>="2026-11-29"&&(s.items||[]).some(it=>String(it.pid)===String(v.productId)));
-   const hasLaterDeletedSale=(db.deletedSales||[]).some(s=>String(s.date||"")>="2026-11-29"&&(s.items||[]).some(it=>String(it.pid)===String(v.productId)));
-   const hasLaterPurchase=(db.purchases||[]).some(x=>x.invoice!==key&&String(x.productId)===String(v.productId)&&String(x.date||"")>="2026-11-29");
-   const hasLaterAdjustment=(db.stockAdjustments||[]).some(x=>String(x.productId||x.pid)===String(v.productId)&&String(x.date||"")>="2026-11-29");
-   if(hasLaterSale||hasLaterDeletedSale||hasLaterPurchase||hasLaterAdjustment)return alert("د "+(i+1)+"م جنس له دې رسید وروسته معامله یا د موجودۍ بدلون لري؛ د پخوانۍ ګټې د ساتلو لپاره اوسط نرخ په اتومات ډول نه بدلېږي. هېڅ بدلون ونه شو.");
-  }
+  const costCanUpdate=values.map((v,i)=>{
+   const b=costBackup[i];if(!b.p||b.qty+0.000001<v.qty||b.qty<=0)return false;
+   const laterSale=(db.sales||[]).some(s=>String(s.date||"")>="2026-11-29"&&(s.items||[]).some(it=>String(it.pid)===String(v.productId)));
+   const laterDeletedSale=(db.deletedSales||[]).some(s=>String(s.date||"")>="2026-11-29"&&(s.items||[]).some(it=>String(it.pid)===String(v.productId)));
+   const laterPurchase=(db.purchases||[]).some(x=>x.invoice!==key&&String(x.productId)===String(v.productId)&&String(x.date||"")>="2026-11-29");
+   const laterAdjustment=(db.stockAdjustments||[]).some(x=>String(x.productId||x.pid)===String(v.productId)&&String(x.date||"")>="2026-11-29");
+   return !(laterSale||laterDeletedSale||laterPurchase||laterAdjustment);
+  });
   try{
-   rows.forEach((old,i)=>{const v=values[i],w=v.qty*v.unitWeight,share=total*w/weight,companyShare=companyFreight*w/weight,truckShare=truck*w/weight,laborShare=labor*w/weight,goodsLine=v.qty*v.price;old.goodsTotal=goodsLine;old.expenseShare=share;old.companyFreightShare=companyShare;old.transportExpenseShare=companyShare;old.truckFreightShare=truckShare;old.laborExpenseShare=laborShare;old.otherExpenseShare=truckShare+laborShare;old.weightKg=w;old.unitWeightKg=v.unitWeight;old.price=v.price+share/v.qty;old.total=goodsLine+share;});
-   costBackup.forEach((b,i)=>{const v=values[i],oldQty=b.qty-v.qty,currentQty=b.qty,landed=v.price+(total*(v.qty*v.unitWeight/weight))/v.qty;b.p.cost=(oldQty*b.cost+v.qty*landed)/currentQty;});
-   saveDB();modal.remove();renderPurchases();refreshAll();alert("د رسید ۲٬۳۲۰ افغانۍ مصارف د وزن له مخې ووېشل شول او د ۹ جنسونو اوسط تمام‌شوی نرخ تازه شو. موجودي، صندوق، د شرکت ۱٬۱۹۰ افغانۍ پور، د موټر/کاریګرو پورونه او پخوانۍ خرڅلاو/ګټه نه دي بدل شوي.");
-  }catch(e){rows.forEach((x,i)=>{Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,backup[i]);});costBackup.forEach(b=>{if(b.p)b.p.cost=b.cost;});alert("اصلاح خوندي نه شوه؛ پخوانی رسید او د جنسونو نرخونه بېرته وساتل شول. "+(e?.message||""));}
+   let allocated=0,companyAllocated=0,truckAllocated=0,laborAllocated=0;
+   rows.forEach((old,i)=>{
+    const v=values[i],w=v.qty*v.unitWeight,ratio=w/weight;
+    const share=i===rows.length-1?total-allocated:total*ratio;
+    const companyShare=i===rows.length-1?companyFreight-companyAllocated:companyFreight*ratio;
+    const truckShare=i===rows.length-1?truck-truckAllocated:truck*ratio;
+    const laborShare=i===rows.length-1?labor-laborAllocated:labor*ratio;
+    allocated+=share;companyAllocated+=companyShare;truckAllocated+=truckShare;laborAllocated+=laborShare;
+    const goodsLine=v.qty*v.price;
+    old.goodsTotal=goodsLine;old.expenseShare=share;old.companyFreightShare=companyShare;old.transportExpenseShare=companyShare;old.truckFreightShare=truckShare;old.laborExpenseShare=laborShare;old.otherExpenseShare=truckShare+laborShare;old.weightKg=w;old.unitWeightKg=v.unitWeight;old.price=v.price+share/v.qty;old.total=goodsLine+share;
+   });
+   let updatedCosts=0,skippedCosts=0;
+   costBackup.forEach((b,i)=>{
+    if(!costCanUpdate[i]){skippedCosts++;return;}
+    const v=values[i],oldQty=b.qty-v.qty,currentQty=b.qty,landed=v.price+(total*(v.qty*v.unitWeight/weight))/v.qty;
+    b.p.cost=(oldQty*b.cost+v.qty*landed)/currentQty;updatedCosts++;
+   });
+   saveDB();modal.remove();renderPurchases();refreshAll();
+   alert("بریالی شو: د ۲٬۳۲۰ افغانیو مصارف د ۹ جنسونو پر ټول ۱٬۱۴۸٫۸ کیلو وزن یوازې یو ځل ووېشل شول.\nد جنسونو د رسید تمام‌شوی نرخونه ثبت شول.\nاوسني اوسط نرخونه تازه شول: "+updatedCosts+" جنسونه؛ د پخوانیو خرڅلاو/موجودۍ د ساتنې لپاره "+skippedCosts+" جنسونو ته لاس ونه وهل شو.\nموجودي، صندوق، د شرکت ۱٬۱۹۰ پور، د موټر ۱٬۸۷۰ پور، د کاریګرو ۱۱۰ پور او پخوانۍ خرڅلاو/ګټه نه دي بدل شوي.");
+  }catch(e){
+   rows.forEach((x,i)=>{Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,backup[i]);});
+   costBackup.forEach(b=>{if(b.p)b.p.cost=b.cost;});
+   alert("اصلاح خوندي نه شوه؛ پخوانی رسید او د جنسونو نرخونه بېرته وساتل شول. "+(e?.message||""));
+  }
  };
  document.getElementById("savePurchaseInvoiceFull").onclick=()=>{
   const newRows=[...modal.querySelectorAll("[data-purchase-edit-row]")].map(row=>{const productId=row.querySelector('[data-field="productId"]').value,p=db.products.find(z=>String(z.id)===String(productId));return {row,product:p,productId,qty:Number(row.querySelector('[data-field="qty"]').value),unit:(row.querySelector('[data-field="unit"]').value||"").trim(),price:Number(row.querySelector('[data-field="price"]').value),unitWeight:(Number(row.querySelector('[data-field="unitWeight"]').value)||unitWeightInKg(row.querySelector('[data-field="unit"]').value)||0)};});
