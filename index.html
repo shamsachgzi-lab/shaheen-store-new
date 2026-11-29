@@ -3427,8 +3427,7 @@ try{db=JSON.parse(localStorage.getItem(DB_KEY)||"null")}catch(e){db=null}
  // پخوانۍ ذخیره مه حذفوه او مه یې بدلوه.
 try{
  const hasRecords=x=>!!x&&typeof x==="object"&&(
-  ["products","sales","purchases","customers","suppliers","expenses","payments","sarafAccounts","sarafTransactions"].some(k=>Array.isArray(x[k])&&x[k].length>0)||
-  Number(x.cash||0)!==0
+  ["products","sales","purchases","customers","suppliers","expenses","payments","sarafAccounts","sarafTransactions"].some(k=>Array.isArray(x[k])&&x[k].length>0)
  );
  if(!hasRecords(db)){
   const legacy=JSON.parse(localStorage.getItem(LEGACY_DB_KEY)||"null");
