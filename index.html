@@ -1197,6 +1197,21 @@ button.account-cycle-action{
 .account-cycle-panel button.account-cycle-action:active,
 button.account-cycle-action:active{transform:translateY(2px)!important;box-shadow:0 2px 0 #064b2d,0 3px 8px #08744330!important}
 
+
+/* د مشتریانو هر ریکارډ جلا کارت */
+#customers #customersList{display:grid;gap:9px;padding:4px 0}
+#customers #customersList .customer-row{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ margin:0;padding:13px 12px;border:1px solid #dfe8f0;border-radius:15px;
+ background:linear-gradient(145deg,#fff 0%,#f8fbfe 100%);
+ box-shadow:0 3px 10px rgba(20,50,75,.055)
+}
+#customers #customersList .customer-row:last-child{border-bottom:1px solid #dfe8f0}
+#customers #customersList .customer-row-main{flex:1;min-width:0}
+#customers #customersList .customer-row-main>b{color:#173b55;font-size:14px}
+#customers #customersList .customer-row-debt{padding:7px 9px;border-radius:10px;background:#edf4fa}
+#customers #customersList .customer-row-actions{display:flex;flex-wrap:wrap;gap:6px}
+
 </style>
 <style>
 .month-overview{margin:10px 0;padding:12px;border:1px solid #d7e1ec;border-radius:12px;background:#f8fbff}
