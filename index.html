@@ -4687,10 +4687,21 @@ function openPurchaseInvoiceEditor(encodedKey){
   const weight=values.reduce((n,v)=>n+v.qty*v.unitWeight,0),goods=values.reduce((n,v)=>n+v.qty*v.price,0);
   if(Math.abs(weight-1148.8)>.000001||Math.abs(goods-93350)>.000001)return alert("د رسید ټول وزن یا د جنسونو قیمت له اصلي حساب سره برابر نه دی؛ هېڅ بدلون ونه شو.");
   const backup=rows.map(x=>({...x}));
+  const costBackup=values.map(v=>{const p=db.products.find(z=>String(z.id)===String(v.productId));return {p,cost:Number(p?.cost)||0,qty:Number(p?.qty)||0};});
+  for(let i=0;i<values.length;i++){
+   const v=values[i],p=costBackup[i].p;
+   if(!p||costBackup[i].qty+0.000001<v.qty||costBackup[i].qty<=0)return alert("د "+(i+1)+"م جنس موجودي د دې رسید له مقدار سره نه برابریږي؛ هېڅ بدلون ونه شو.");
+   const hasLaterSale=(db.sales||[]).some(s=>String(s.date||"")>="2026-11-29"&&(s.items||[]).some(it=>String(it.pid)===String(v.productId)));
+   const hasLaterDeletedSale=(db.deletedSales||[]).some(s=>String(s.date||"")>="2026-11-29"&&(s.items||[]).some(it=>String(it.pid)===String(v.productId)));
+   const hasLaterPurchase=(db.purchases||[]).some(x=>x.invoice!==key&&String(x.productId)===String(v.productId)&&String(x.date||"")>="2026-11-29");
+   const hasLaterAdjustment=(db.stockAdjustments||[]).some(x=>String(x.productId||x.pid)===String(v.productId)&&String(x.date||"")>="2026-11-29");
+   if(hasLaterSale||hasLaterDeletedSale||hasLaterPurchase||hasLaterAdjustment)return alert("د "+(i+1)+"م جنس له دې رسید وروسته معامله یا د موجودۍ بدلون لري؛ د پخوانۍ ګټې د ساتلو لپاره اوسط نرخ په اتومات ډول نه بدلېږي. هېڅ بدلون ونه شو.");
+  }
   try{
    rows.forEach((old,i)=>{const v=values[i],w=v.qty*v.unitWeight,share=total*w/weight,companyShare=companyFreight*w/weight,truckShare=truck*w/weight,laborShare=labor*w/weight,goodsLine=v.qty*v.price;old.goodsTotal=goodsLine;old.expenseShare=share;old.companyFreightShare=companyShare;old.transportExpenseShare=companyShare;old.truckFreightShare=truckShare;old.laborExpenseShare=laborShare;old.otherExpenseShare=truckShare+laborShare;old.weightKg=w;old.unitWeightKg=v.unitWeight;old.price=v.price+share/v.qty;old.total=goodsLine+share;});
-   saveDB();modal.remove();renderPurchases();refreshAll();alert("د رسید د ۲٬۳۲۰ افغانیو مصارف د وزن له مخې ووېشل شول. موجودي، د جنسونو اوسنی نرخ، صندوق، شرکت پور، موټر/کاریګرو پورونه او پخواني خرڅلاو نه دي بدل شوي.");
-  }catch(e){rows.forEach((x,i)=>{Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,backup[i]);});alert("اصلاح خوندي نه شوه؛ پخوانی رسید بېرته وساتل شو. "+(e?.message||""));}
+   costBackup.forEach((b,i)=>{const v=values[i],oldQty=b.qty-v.qty,currentQty=b.qty,landed=v.price+(total*(v.qty*v.unitWeight/weight))/v.qty;b.p.cost=(oldQty*b.cost+v.qty*landed)/currentQty;});
+   saveDB();modal.remove();renderPurchases();refreshAll();alert("د رسید ۲٬۳۲۰ افغانۍ مصارف د وزن له مخې ووېشل شول او د ۹ جنسونو اوسط تمام‌شوی نرخ تازه شو. موجودي، صندوق، د شرکت ۱٬۱۹۰ افغانۍ پور، د موټر/کاریګرو پورونه او پخوانۍ خرڅلاو/ګټه نه دي بدل شوي.");
+  }catch(e){rows.forEach((x,i)=>{Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,backup[i]);});costBackup.forEach(b=>{if(b.p)b.p.cost=b.cost;});alert("اصلاح خوندي نه شوه؛ پخوانی رسید او د جنسونو نرخونه بېرته وساتل شول. "+(e?.message||""));}
  };
  document.getElementById("savePurchaseInvoiceFull").onclick=()=>{
   const newRows=[...modal.querySelectorAll("[data-purchase-edit-row]")].map(row=>{const productId=row.querySelector('[data-field="productId"]').value,p=db.products.find(z=>String(z.id)===String(productId));return {row,product:p,productId,qty:Number(row.querySelector('[data-field="qty"]').value),unit:(row.querySelector('[data-field="unit"]').value||"").trim(),price:Number(row.querySelector('[data-field="price"]').value),unitWeight:(Number(row.querySelector('[data-field="unitWeight"]').value)||unitWeightInKg(row.querySelector('[data-field="unit"]').value)||0)};});
