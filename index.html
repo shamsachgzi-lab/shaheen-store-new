@@ -4734,6 +4734,17 @@ function openPurchaseInvoiceEditor(encodedKey){
   }
  };
 }
+function payPurchaseExpenseDebt(id){
+ const debt=(db.purchaseExpenseDebts||[]).find(x=>String(x.id)===String(id));if(!debt)return alert("دا د مصارفو پور ونه موندل شو");
+ const remaining=Math.max(0,Number(debt.amount||0)-Number(debt.paid||0));if(remaining<=0)return alert("دا پور مخکې بشپړ ورکړل شوی دی");
+ const raw=prompt("د "+(debt.type==="truck"?"غټ موټر":"کاریګرو")+" پاتې پور: "+money(remaining)+"\nڅومره پیسې ورکوې؟",String(remaining));if(raw===null)return;
+ const amount=Number(String(raw).replace(/,/g,""));if(!Number.isFinite(amount)||amount<=0||amount>remaining+0.001)return alert("د ورکړې اندازه سمه ولیکه؛ له پاتې پور څخه زیاته نه شي کېدای");
+ if(amount>Number(db.cash||0))return alert("په صندوق کې کافي نغدې پیسې نشته");
+ const oldCash=Number(db.cash||0),oldPaid=Number(debt.paid||0),oldDebt=Number(debt.debt||remaining);
+ debt.paid=oldPaid+amount;debt.debt=Math.max(0,Number(debt.amount||0)-debt.paid);debt.payments=Array.isArray(debt.payments)?debt.payments:[];debt.payments.push({amount,date:today(),createdAt:Date.now()});db.cash=oldCash-amount;
+ try{saveDB();renderPurchases();refreshAll();alert("د مصارفو پور ورکړل شو. پاتې: "+money(debt.debt));}
+ catch(e){db.cash=oldCash;debt.paid=oldPaid;debt.debt=oldDebt;if(debt.payments&&debt.payments.length)debt.payments.pop();alert("ورکړه خوندي نه شوه؛ پخوانی حساب وساتل شو.");}
+}
 function renderPurchases(){
  const q=value("purchasesSearch").toLowerCase();
  const all=db.purchases||[];
@@ -4761,7 +4772,10 @@ function renderPurchases(){
  const lines=rows.map(p=>{const product=db.products.find(x=>String(x.id)===String(p.productId));const name=p.productName||p.name||product?.name||"جنس";const qty=Number(p.qty??p.quantity)||0;const unit=p.unit||p.purchaseUnit||product?.unit||"";const inferred=Number(p.weightKg)>0?Number(p.weightKg):qty*purchaseUnitWeightKg({...product,name},unit,p.unitWeightKg);return '<div style="padding:9px 2px;border-bottom:1px solid #e5eaf1"><b>'+safe(name)+'</b><div style="font-size:12px;color:#64748b">مقدار: '+showNum(qty)+' '+safe(unitLabel(unit))+' · ټول وزن: '+(inferred>0?showNum(inferred)+' کیلو':'نه دی ثبت شوی')+'</div></div>';}).join("");
  return '<article class="purchase-history-item"><div class="purchase-history-top"><b>🧾 د خرید رسید</b><span>'+money(amount)+'</span></div><div class="purchase-meta"><span>رسید: '+safe(invoice)+'</span><span>نېټه: '+safe(date)+'</span></div><div class="purchase-meta"><span>شرکت: '+safe(supplier)+'</span><span>جنسونه: '+rows.length+'</span></div><div style="margin-top:8px">'+lines+'</div><div class="purchase-meta"><b>ټول وزن: '+showNum(weight)+' کیلوګرام</b><b>ورکړل شوې: '+money(paid)+'</b></div><div class="purchase-meta"><span>🚚 د موټر کرایه: '+money(rows.reduce((n,p)=>n+Number(p.transportExpenseShare||0),0))+'</span><span>نور مصارف: '+money(rows.reduce((n,p)=>n+Number(p.otherExpenseShare||0),0))+'</div><button type="button" class="primary" style="width:100%;margin-top:10px" onclick="openPurchaseInvoiceEditor(\''+encodeURIComponent(key)+'\')">📂 بشپړ رسید خلاص او اصلاح کړه</button></article>';
  }).join("");
- box.innerHTML=stats+(cards||'<p class="purchase-empty">د پېرود ریکارډ ونه موندل شو</p>');
+ const expenseDebts=(db.purchaseExpenseDebts||[]).filter(x=>Number(x.amount||0)>Number(x.paid||0));
+ const expenseDebtTotal=expenseDebts.reduce((n,x)=>n+Math.max(0,Number(x.amount||0)-Number(x.paid||0)),0);
+ const expenseDebtPanel=expenseDebts.length?'<section style="background:#fff8ed;border:1px solid #f3d5a8;border-radius:13px;padding:12px;margin:12px 0"><b>🚛 د پېرود مصارفو پاتې پورونه</b><div style="font-size:12px;color:#7c5b2b;margin:4px 0 8px">دا پورونه د شرکت او مشتریانو له پورونو جلا دي</div>'+expenseDebts.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #f0dfc7"><div><b>'+(x.type==="truck"?"🚛 د غټ موټر کرایه":"👷 د کاریګرو مزدوري")+'</b><div style="font-size:12px;color:#64748b">پاکټور: '+safe(x.invoice||"—")+' · پاتې: '+money(Math.max(0,Number(x.amount||0)-Number(x.paid||0)))+'</div></div><button type="button" class="primary" onclick="payPurchaseExpenseDebt(\''+safe(x.id)+'\')">پیسې ورکړه</button></div>').join("")+'<b style="display:block;text-align:left;margin-top:8px">ټول پاتې: '+money(expenseDebtTotal)+'</b></section>':' ';
+ box.innerHTML=stats+expenseDebtPanel+(cards||'<p class="purchase-empty">د پېرود ریکارډ ونه موندل شو</p>');
 }
 window.addCustomer=function(){
  const name=(document.getElementById("cName")?.value||"").trim();
