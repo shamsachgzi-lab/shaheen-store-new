@@ -1998,7 +1998,13 @@ html.sale-modal-open,body.sale-modal-open{overflow:hidden!important;overscroll-b
 #expenses .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:end}
 #expenses button.primary{width:100%;min-height:48px;margin-top:15px;border:0;border-radius:13px;background:linear-gradient(110deg,#176c91,#138b79);color:#fff;font-size:14px;font-weight:900;box-shadow:0 5px 12px rgba(24,111,132,.16)}
 #expenses>.panel:nth-of-type(2) button.primary{background:linear-gradient(110deg,#a66a17,#d59a32);box-shadow:0 5px 12px rgba(171,117,30,.16)}
-#expenses .expense-product-results{margin-top:8px;border-radius:12px}
+#expenses .expense-product-results{margin-top:8px;border:1px solid #dbe5ef;border-radius:14px;background:#fff;max-height:250px;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 5px 16px rgba(25,55,80,.07)}
+#expenses .expense-product-option{display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:10px 12px;border:0;border-bottom:1px solid #edf1f5;border-radius:0;background:#fff;color:#1e3448;text-align:right;white-space:normal;font-size:13px}
+#expenses .expense-product-option:last-child{border-bottom:0}
+#expenses .expense-product-option b{flex:1;min-width:0;font-size:13px;font-weight:800;line-height:1.6}
+#expenses .expense-product-option span{flex:none;padding:4px 7px;border-radius:8px;background:#f0f5fa;color:#526579;font-size:10px;line-height:1.5}
+#expenses .expense-product-option.selected{background:#eaf4ff;box-shadow:inset -3px 0 #2475c8}
+#expenses .expense-product-hint{padding:13px;color:#718096;font-size:12px;line-height:1.8;text-align:center}
 #expenses #eProductInfo{margin-top:9px;padding:10px 12px;border-radius:12px;background:#eef6fa;color:#31576b;font-size:11px;line-height:1.9}
 #expenses #expensesList{display:grid;gap:10px;margin-top:13px}
 #expenses #expensesList .item{position:relative;margin:0;padding:14px;border:1px solid #e4ebef;border-radius:15px;background:#fbfdfe;box-shadow:0 3px 10px rgba(23,53,69,.035);line-height:1.9;overflow-wrap:anywhere}
@@ -5474,15 +5480,16 @@ function filterExpenseProducts(){
  const el=document.getElementById("eProduct"),box=document.getElementById("eProductResults");
  if(!el||!box)return;
  const old=el.value;
- const list=(db.products||[]).filter(p=>
+ const products=db.products||[];
+ const list=q?products.filter(p=>
   String(p.name||"").toLowerCase().includes(q)||
   String(p.code||"").toLowerCase().includes(q)||
   String(p.barcode||p.barCode||"").toLowerCase().includes(q)
- );
- el.innerHTML=list.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+'</option>').join("")||'<option value="">جنس ونه موندل شو</option>';
- const selected=list.find(p=>String(p.id)===String(old))||list[0];
- if(selected)el.value=String(selected.id);
- box.innerHTML=list.length?list.slice(0,40).map(p=>'<button type="button" class="expense-product-option '+(selected&&String(selected.id)===String(p.id)?'selected':'')+'" onclick="chooseExpenseProduct(\''+String(p.id).replace(/'/g,"\\\\'")+'\')"><b>'+safe(p.name)+'</b><span>موجودي: '+safe(p.qty)+' '+safe(unitLabel(p.unit||"واحد"))+'</span></button>').join(""):'<div class="notice">جنس ونه موندل شو</div>';
+ ): [];
+ el.innerHTML=list.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+'</option>').join("")||'<option value="">جنس انتخاب کړه</option>';
+ const selected=list.find(p=>String(p.id)===String(old))||null;
+ if(selected)el.value=String(selected.id);else el.value="";
+ box.innerHTML=!q?'<div class="expense-product-hint">د جنس نوم یا کوډ ولیکه؛ بیا له ښکاره شوي لېست څخه جنس انتخاب کړه</div>':list.length?list.slice(0,40).map(p=>'<button type="button" class="expense-product-option '+(selected&&String(selected.id)===String(p.id)?'selected':'')+'" onclick="chooseExpenseProduct(\''+String(p.id).replace(/'/g,"\\\\'")+'\')"><b>'+safe(p.name)+'</b><span>موجودي: '+safe(p.qty)+' '+safe(unitLabel(p.unit||"واحد"))+'</span></button>').join(""):'<div class="expense-product-hint">جنس ونه موندل شو؛ د نوم بله برخه یا کوډ وازمویه</div>';
  updateExpenseProductInfo();
 }
 function chooseExpenseProduct(id){
