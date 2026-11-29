@@ -3420,8 +3420,25 @@ function closeProductFormPage(){show("products");}
 /* د Netlify غوښتنې: عمومي لټون؛ د رسید سمون، تخفیف او چاپ؛ د مشتریانو فعال او پخواني پورونه جلا؛ د پانګې محاسبه؛ د لګښتونو نېټه/ډول او ورځني، میاشتني راپورونه؛ د kg/g، بوجۍ، ټوټه، کارټن، بوتل، لیټر، پاکټ او ګلاس واحدونو بدلون؛ میاشتنی آرشیف؛ پښتو/دري؛ موبایل/کمپیوټر؛ آفلاین PWA؛ Backup/Restore. د واحدونو د بدلون سیستم، میاشتنی آرشیف، بشپړه دري ژبه او PWA لا بشپړ کار غواړي. دا نسخه د SHAHEEN_STORE_NEW_V1 ذخیره کاروي او د SHAHEEN_DUKAN_PRO_V2 زړې ذخیرې ته لاس نه وهي. */
 
 const DB_KEY="SHAHEEN_STORE_NEW_V1";
+const LEGACY_DB_KEY="SHAHEEN_DUKAN_PRO_V2";
 let db;
 try{db=JSON.parse(localStorage.getItem(DB_KEY)||"null")}catch(e){db=null}
+// خوندي مهاجرت: که نوې ذخیره تشه وي، پخوانۍ Dukan Pro ذخیره ولوله؛
+ // پخوانۍ ذخیره مه حذفوه او مه یې بدلوه.
+try{
+ const hasRecords=x=>!!x&&typeof x==="object"&&(
+  ["products","sales","purchases","customers","suppliers","expenses","payments","sarafAccounts","sarafTransactions"].some(k=>Array.isArray(x[k])&&x[k].length>0)||
+  Number(x.cash||0)!==0
+ );
+ if(!hasRecords(db)){
+  const legacy=JSON.parse(localStorage.getItem(LEGACY_DB_KEY)||"null");
+  if(hasRecords(legacy)){
+   db=legacy;
+   localStorage.setItem(DB_KEY,JSON.stringify(db));
+   console.info("Shaheen Store: legacy Dukan Pro data safely copied; original key retained.");
+  }
+ }
+}catch(e){console.error("Legacy data migration skipped:",e);}
 if(!db||typeof db!=="object")db={};
 ["products","sales","purchases","customers","suppliers","expenses","payments","sarafAccounts","sarafTransactions"].forEach(k=>{
  if(!Array.isArray(db[k]))db[k]=[];
