@@ -3154,12 +3154,15 @@ function closeProductFormPage(){show("products");}
   <label>شرکت / عرضه کوونکی انتخاب کړه</label><select id="buySupplier"><option value="">نغدي پېرود / شرکت نه لري</option></select><p class="purchase-hint">که په پور مال اخلې، د هماغه شرکت انتخابول حتمي دي؛ پاتې پور به د شرکت حساب ته اضافه شي.</p>
   <label>د پېرود نېټه</label><input id="buyDate" type="date">
   <label>د ورکړې پیسو سرچینه</label><select id="buyPaymentSource" onchange="updatePurchasePaymentHint()"><option value="cash">💵 له صندوقه نغدې پیسې</option><option value="saraf">🏦 د صراف له لارې پیسې</option></select>
-  <div class="row purchase-fields"><div><label>شرکت ته ورکړل شوې پیسې (AFN)</label><input id="buyPaid" type="number" min="0" value="0" step="any" placeholder="ورکړل شوې پیسې" oninput="updatePurchasePaymentHint()"></div><div><label>🚚 د موټر کرایه (AFN)</label><input id="buyTransportExpense" type="number" min="0" value="0" step="any" placeholder="د موټر کرایه"></div></div>
-  <label>نور د پېرود مصارف (AFN)</label><input id="buyExtraExpense" type="number" min="0" value="0" step="any" placeholder="بارچالاني یا نور مصارف">
+  <div class="row purchase-fields"><div><label>شرکت ته ورکړل شوې پیسې (AFN)</label><input id="buyPaid" type="number" min="0" value="0" step="any" placeholder="ورکړل شوې پیسې" oninput="updatePurchasePaymentHint()"></div><div><label>🏢 د شرکت تر ګدامه کرایه (AFN)</label><input id="buyTransportExpense" type="number" min="0" value="0" step="any" placeholder="د شرکت کرایه"></div></div>
+  <div class="purchase-pro-step"><b>۳ · د انتقال او بار ښکته کولو مصارف</b><small>دا دواړه جلا حسابېږي؛ پاتې پیسې به پور وي</small></div>
+  <div class="row purchase-fields"><div><label>🚛 د غټ موټر کرایه (AFN)</label><input id="buyTruckExpense" type="number" min="0" value="0" step="any" placeholder="د غټ موټر کرایه"></div><div><label>👷 د کاریګرو مزدوري (AFN)</label><input id="buyLaborExpense" type="number" min="0" value="0" step="any" placeholder="د کاریګرو مزدوري"></div></div>
+  <div class="row purchase-fields"><div><label>غټ موټر ته اوس ورکړل شوې (AFN)</label><input id="buyTruckPaid" type="number" min="0" value="0" step="any"></div><div><label>کاریګرو ته اوس ورکړل شوې (AFN)</label><input id="buyLaborPaid" type="number" min="0" value="0" step="any"></div></div>
+  <small class="purchase-hint">که اوس یې ورنه کړې، پاتې کرایه به د غټ موټر یا کاریګرو په جلا پور کې ثبت شي.</small>
   <small id="buyPaymentSourceHint" class="purchase-hint">د ورکړې پیسې به د صندوق له نغدو څخه کمې شي.</small>
   <div id="purchaseCostPreview" class="purchase-cost-preview">د رسید مجموعه: 0 AFN</div>
   <button class="primary purchase-save" onclick="addPurchase()">✓ ټول پېرود په یوه رسید کې ثبت کړه</button>
-  <p class="notice purchase-hint">د موټر کرایه او نور مصارف به د ټولو جنسونو د وزن په تناسب ووېشل شي او د هر جنس د اخیستلو قیمت ته به ورزیات شي. د شرکت پور یوازې د جنسونو د قیمت له ورکړې وروسته پاتې برخه ده؛ د موټر کرایه او نور مصارف جلا د صندوق له نغدو کمېږي. مثال: جنس ۱۵۰۰ + کرایه ۵۰ = ټول لګښت ۱۵۵۰ AFN.</p>
+  <p class="notice purchase-hint">د شرکت تر ګدامه کرایه، د غټ موټر کرایه او د کاریګرو مزدوري ټول د جنسونو د وزن په تناسب وېشل کېږي. د شرکت کرایه د شرکت په پور کې شامله ده؛ د غټ موټر او کاریګرو نه ورکړل شوې پیسې جلا پور پاتې کېږي.</p>
  </div>
  <div class="purchase-history panel"><div class="purchase-section-title"><b>📚 د پېرود تاریخچه</b><button type="button" class="red" onclick="clearPurchaseHistory()">🗑️ ټوله تاریخچه پاکه کړه</button></div><div class="purchase-date-filter"><div class="purchase-date-filter-title">📅 د پېرود د نېټې راپور</div><div class="row purchase-date-fields"><div><label>له نېټې</label><input id="purchaseFromDate" type="date"></div><div><label>تر نېټې</label><input id="purchaseToDate" type="date"></div></div><div class="actions purchase-date-actions"><button type="button" class="gray" onclick="setPurchaseLast7Days()">وروستۍ ۷ ورځې</button><button type="button" class="gray" onclick="clearPurchaseDateFilter()">ټول پېرودونه</button></div><small class="purchase-date-hint">د یوې ورځې د لیدلو لپاره په دواړو ځایونو کې هماغه نېټه وټاکه.</small></div><label>🔍 د جنس، عرضه کوونکي یا رسید له مخې ولټوه</label><input id="purchasesSearch" placeholder="د لټون کلمه ولیکه..."><div id="purchasesList"></div></div>
 </section>
@@ -4464,7 +4467,7 @@ document.getElementById("buyProductSearch").addEventListener("input",filterPurch
 document.getElementById("buyProduct").addEventListener("change",updatePurchaseUnitOptions);
 document.getElementById("buyUnit").addEventListener("change",updatePurchasePriceForUnit);
 document.getElementById("buyDate").value=today();
-["buyPaid","buyTransportExpense","buyExtraExpense"].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener("input",renderPurchaseCart);});
+["buyPaid","buyTransportExpense","buyTruckExpense","buyLaborExpense","buyTruckPaid","buyLaborPaid"].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener("input",renderPurchaseCart);});
 function updatePurchasePaymentHint(){
  const el=document.getElementById("buyPaymentSourceHint");if(!el)return;
  const source=value("buyPaymentSource")||"cash",paid=Math.max(0,number("buyPaid"));
@@ -4475,11 +4478,14 @@ function updatePurchasePaymentHint(){
 }
 function purchaseCartTotals(){
  const goods=purchaseCart.reduce((n,x)=>n+x.qty*x.price,0);
- const transport=Math.max(0,number("buyTransportExpense"));
- const other=Math.max(0,number("buyExtraExpense"));
- const extra=transport+other;
+ const companyFreight=Math.max(0,number("buyTransportExpense"));
+ const truck=Math.max(0,number("buyTruckExpense"));
+ const labor=Math.max(0,number("buyLaborExpense"));
+ const truckPaid=Math.max(0,number("buyTruckPaid"));
+ const laborPaid=Math.max(0,number("buyLaborPaid"));
+ const extra=companyFreight+truck+labor;
  const paid=Math.max(0,number("buyPaid"));
- return {goods,transport,other,extra,paid,total:goods+extra,debt:Math.max(0,goods-paid),cashOut:paid+extra};
+ return {goods,transport:companyFreight,other:truck+labor,companyFreight,truck,labor,truckPaid,laborPaid,extra,paid,total:goods+extra,debt:Math.max(0,goods+companyFreight-paid),truckDebt:Math.max(0,truck-truckPaid),laborDebt:Math.max(0,labor-laborPaid),cashOut:paid+truckPaid+laborPaid};
 }
 function renderPurchaseCart(){
  const box=document.getElementById("purchaseCartBox");if(!box)return;
@@ -4487,7 +4493,7 @@ function renderPurchaseCart(){
  const count=document.getElementById("purchaseCartCount");if(count)count.textContent=String(purchaseCart.length);
  box.innerHTML=purchaseCart.length?purchaseCart.map((x,i)=>'<div class="purchase-cart-line"><div><b>'+safe(x.name)+'</b><small>'+x.qty+' '+safe(unitLabel(x.unit))+' · وزن: '+Number(x.weightKg||0).toLocaleString("en-US")+' کیلو · نرخ: '+money(x.price)+' · د جنس مجموعه '+money(x.qty*x.price)+'</small></div><button type="button" onclick="removePurchaseCartLine('+i+')" aria-label="حذف جنس">✕</button></div>').join(""):'<div class="purchase-cart-empty">تر اوسه رسید ته جنس نه دی اضافه شوی</div>';
  const preview=document.getElementById("purchaseCostPreview");
- if(preview)preview.innerHTML='<div><span>د جنسونو قیمت</span><b>'+money(t.goods)+'</b></div><div><span>🚚 د موټر کرایه</span><b>'+money(t.transport)+'</b></div><div><span>نور مصارف</span><b>'+money(t.other)+'</b></div><div><span>ټول پېرود له مصارفو سره</span><b>'+money(t.total)+'</b></div><div><span>شرکت ته ورکړل شوې پیسې</span><b>'+money(t.paid)+'</b></div><div><span>د شرکت پاتې پور</span><b>'+money(t.debt)+'</b></div>';
+ if(preview)preview.innerHTML='<div><span>د جنسونو قیمت</span><b>'+money(t.goods)+'</b></div><div><span>🏢 د شرکت تر ګدامه کرایه</span><b>'+money(t.companyFreight)+'</b></div><div><span>🚛 د غټ موټر کرایه</span><b>'+money(t.truck)+'</b></div><div><span>👷 د کاریګرو مزدوري</span><b>'+money(t.labor)+'</b></div><div><span>ټول تمام شوی پېرود</span><b>'+money(t.total)+'</b></div><div><span>د شرکت پاتې پور</span><b>'+money(t.debt)+'</b></div><div><span>د غټ موټر پاتې پور</span><b>'+money(t.truckDebt)+'</b></div><div><span>د کاریګرو پاتې پور</span><b>'+money(t.laborDebt)+'</b></div>';
 }
 function addPurchaseCartLine(){
  const p=db.products.find(x=>String(x.id)===String(value("buyProduct")));
@@ -4509,11 +4515,11 @@ function addPurchase(){
  const t=purchaseCartTotals();
  const goodsLimit=Math.round((t.goods+Number.EPSILON)*100)/100;
  if(!Number.isFinite(paid)||paid<0||paid>goodsLimit+0.001)return alert("د شرکت ته ورکړل شوې پیسې سمې نه دي؛ له جنسونو د ټول قیمت څخه زیاتې نه شي کېدای");
- if(!Number.isFinite(t.transport)||t.transport<0||!Number.isFinite(t.other)||t.other<0)return alert("د موټر کرایه او نور مصارف سم ولیکه");
+ if([t.companyFreight,t.truck,t.labor,t.truckPaid,t.laborPaid].some(x=>!Number.isFinite(x)||x<0)||t.truckPaid>t.truck||t.laborPaid>t.labor)return alert("د درې ډوله مصارفو او ورکړل شويو پیسو اندازه سمه ولیکه");
  const extra=t.extra;
- if(t.debt>0&&!supplierRecord)return alert("د پور پېرود لپاره د هماغه شرکت انتخابول حتمي دي");
- const cashOut=(paymentSource==="saraf"?extra:paid+extra);
- if(cashOut>Number(db.cash||0))return alert("په صندوق کې د انتقال او نورو مصارفو لپاره کافي نغدې پیسې نشته");
+ if(t.debt>0&&!supplierRecord)return alert("د شرکت د جنسونو او تر ګدامه کرایې د پور لپاره شرکت انتخابول حتمي دي");
+ const cashOut=(paymentSource==="saraf"?t.truckPaid+t.laborPaid:paid+t.truckPaid+t.laborPaid);
+ if(cashOut>Number(db.cash||0))return alert("په صندوق کې د شرکت، موټر او کاریګرو د ورکړې لپاره کافي نغدې پیسې نشته");
  const sarafHeld=paymentSource==="saraf"?Math.max(0,Number(sarafTotals().held)||0):0;
  const invoice="PUR-"+Date.now(),oldCash=Number(db.cash||0),oldDebt=supplierRecord?Number(supplierRecord.debt||0):0;
  const updates=[];
@@ -4525,12 +4531,12 @@ function addPurchase(){
   totalWeightKg+=weightKg;
   updates.push({p,oldQty:Number(p.qty)||0,oldCost:Number(p.cost)||0,stockAdd,goods,weightKg,line});
  }
- if(extra>0&&totalWeightKg<=0)return alert("د انتقال مصارفو د وېش لپاره د ټولو جنسونو کیلوګرام وزن ولیکه");
+ if(extra>0&&totalWeightKg<=0)return alert("د درې واړو مصارفو د وېش لپاره د ټولو جنسونو کیلوګرام وزن ولیکه");
  updates.forEach(u=>{
   const ratio=totalWeightKg>0?u.weightKg/totalWeightKg:0;
-  const transportShare=t.transport*ratio,otherShare=t.other*ratio,share=transportShare+otherShare;
+  const companyShare=t.companyFreight*ratio,truckShare=t.truck*ratio,laborShare=t.labor*ratio,transportShare=companyShare,otherShare=truckShare+laborShare,share=companyShare+truckShare+laborShare;
   const landedTotal=u.goods+share,landedUnit=landedTotal/u.stockAdd;
-  u.share=share;u.transportShare=transportShare;u.otherShare=otherShare;u.landedUnit=landedUnit;
+  u.share=share;u.transportShare=transportShare;u.otherShare=otherShare;u.companyShare=companyShare;u.truckShare=truckShare;u.laborShare=laborShare;u.landedUnit=landedUnit;
  });
  if(!Array.isArray(db.purchases))db.purchases=[];
  if(!Array.isArray(db.supplierReceipts))db.supplierReceipts=[];
@@ -4546,7 +4552,7 @@ function addPurchase(){
   v.p.cost=nextQty>0?(v.oldQty*v.oldCost+v.costValue)/nextQty:0;
  });
  updates.forEach(u=>{
-  const r={id:uid(),invoice,productId:u.p.id,productName:u.p.name,qty:u.line.qty,unit:u.line.unit,stockQty:u.stockAdd,unitFactor:u.line.factor,weightKg:u.weightKg,price:u.landedUnit,total:u.goods+u.share,goodsTotal:u.goods,expenseShare:u.share,transportExpenseShare:u.transportShare,otherExpenseShare:u.otherShare,paid:t.goods>0?paid*(u.goods/t.goods):0,debt:t.goods>0?t.debt*(u.goods/t.goods):0,paymentSource,supplier:supplierRecord?.name||"نغدي پېرود",supplierId:supplierRecord?.id||"",date,itemsCount:purchaseCart.length};
+  const r={id:uid(),invoice,productId:u.p.id,productName:u.p.name,qty:u.line.qty,unit:u.line.unit,stockQty:u.stockAdd,unitFactor:u.line.factor,weightKg:u.weightKg,price:u.landedUnit,total:u.goods+u.share,goodsTotal:u.goods,expenseShare:u.share,transportExpenseShare:u.transportShare,otherExpenseShare:u.otherShare,companyFreightShare:u.companyShare,truckFreightShare:u.truckShare,laborExpenseShare:u.laborShare,paid:t.goods+t.companyFreight>0?paid*((u.goods+u.companyShare)/(t.goods+t.companyFreight)):0,debt:t.goods+t.companyFreight>0?t.debt*((u.goods+u.companyShare)/(t.goods+t.companyFreight)):0,paymentSource,supplier:supplierRecord?.name||"نغدي پېرود",supplierId:supplierRecord?.id||"",date,itemsCount:purchaseCart.length};
   db.purchases.push(r);records.push(r);
  });
  db.cash=oldCash-cashOut;
@@ -4556,9 +4562,12 @@ function addPurchase(){
   if(heldPart>0)db.sarafTransactions.push({id:uid(),sarafId:"main",type:"companyPayment",amount:heldPart,date,note:"د پېرود رسید "+invoice+" لپاره له صراف څخه ورکړه",company:"د پېرود رسید "+invoice,recipientType:"purchase",purchaseInvoice:invoice,payoutGroupId:groupId});
   if(shortfall>0)db.sarafTransactions.push({id:uid(),sarafId:"main",type:"creditPayment",amount:shortfall,date,note:"د پېرود رسید "+invoice+" پاتې اندازه د صراف پور شو",company:"د پېرود رسید "+invoice,recipientType:"purchase",purchaseInvoice:invoice,payoutGroupId:groupId});
  }
+ if(!Array.isArray(db.purchaseExpenseDebts))db.purchaseExpenseDebts=[];
+ if(t.truck>0)db.purchaseExpenseDebts.push({id:uid(),invoice,type:"truck",amount:t.truck,paid:t.truckPaid,debt:t.truckDebt,date,note:"د غټ موټر کرایه"});
+ if(t.labor>0)db.purchaseExpenseDebts.push({id:uid(),invoice,type:"labor",amount:t.labor,paid:t.laborPaid,debt:t.laborDebt,date,note:"د کاریګرو مزدوري"});
  if(supplierRecord){
   supplierRecord.debt=oldDebt+t.debt;
-  db.supplierReceipts.push({id:uid(),supplierId:supplierRecord.id,supplierName:supplierRecord.name,kind:"purchase",amount:t.debt,total:t.goods,paid,date,note:"د پېرود ګډ رسید "+invoice+" · "+purchaseCart.map(x=>x.name).join("، ")+" · "+(paymentSource==="saraf"?"د صراف له لارې تادیه":"نغدي تادیه")+" · د موټر کرایه "+money(t.transport)+" · نور مصارف "+money(t.other),purchaseId:invoice,previousDebt:oldDebt,newDebt:supplierRecord.debt,createdAt:Date.now()});
+  db.supplierReceipts.push({id:uid(),supplierId:supplierRecord.id,supplierName:supplierRecord.name,kind:"purchase",amount:t.debt,total:t.goods+t.companyFreight,paid,date,note:"د پېرود ګډ رسید "+invoice+" · "+purchaseCart.map(x=>x.name).join("، ")+" · د شرکت تر ګدامه کرایه "+money(t.companyFreight)+" · غټ موټر "+money(t.truck)+" · کاریګر "+money(t.labor),purchaseId:invoice,previousDebt:oldDebt,newDebt:supplierRecord.debt,createdAt:Date.now()});
  }
  try{saveDB();}catch(e){
   updates.forEach(u=>{u.p.qty=u.oldQty;u.p.cost=u.oldCost;});
@@ -4567,8 +4576,8 @@ function addPurchase(){
   db.supplierReceipts=db.supplierReceipts.filter(x=>x.purchaseId!==invoice);
   return alert("پېرود خوندي نه شو؛ معلومات پخواني حالت ته بېرته وګرځېدل.");
  }
- const summary="پېرود ثبت شو\nرسید: "+invoice+"\nجنسونه: "+records.length+"\nد جنسونو قیمت: "+money(t.goods)+"\nد موټر کرایه: "+money(t.transport)+"\nنور مصارف: "+money(t.other)+"\nټول: "+money(t.total)+"\nشرکت ته ورکړه: "+money(paid)+"\nپاتې شرکت پور: "+money(t.debt)+"\nله صندوقه وتلې: "+money(paymentSource==="saraf"?extra:paid+extra)+"\nد صراف له لارې ورکړه: "+money(paymentSource==="saraf"?paid:0);
- purchaseCart=[];document.getElementById("buyPaid").value="0";document.getElementById("buyTransportExpense").value="0";document.getElementById("buyExtraExpense").value="0";document.getElementById("buyProductSearch").value="";document.getElementById("buyDate").value=today();document.getElementById("buyPaymentSource").value="cash";
+ const summary="پېرود ثبت شو\nرسید: "+invoice+"\nجنسونه: "+records.length+"\nد جنسونو قیمت: "+money(t.goods)+"\nد شرکت کرایه: "+money(t.companyFreight)+"\nد غټ موټر کرایه: "+money(t.truck)+" (پور: "+money(t.truckDebt)+")\nد کاریګرو مزدوري: "+money(t.labor)+" (پور: "+money(t.laborDebt)+")\nټول تمام شوی قیمت: "+money(t.total)+"\nد شرکت پاتې پور: "+money(t.debt)+"\nله صندوقه وتلې: "+money(cashOut)+"\nد صراف له لارې د شرکت ورکړه: "+money(paymentSource==="saraf"?paid:0);
+ purchaseCart=[];document.getElementById("buyPaid").value="0";document.getElementById("buyTransportExpense").value="0";document.getElementById("buyTruckExpense").value="0";document.getElementById("buyLaborExpense").value="0";document.getElementById("buyTruckPaid").value="0";document.getElementById("buyLaborPaid").value="0";document.getElementById("buyProductSearch").value="";document.getElementById("buyDate").value=today();document.getElementById("buyPaymentSource").value="cash";
  renderPurchaseCart();updatePurchasePaymentHint();refreshAll();alert(summary);
 }
 
