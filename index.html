@@ -4751,9 +4751,9 @@ modal.querySelector("#restoreOriginalGoodsCost620")?.addEventListener("click",()
   if(grouped.size!==5)throw new Error("په دې رسید کې باید پنځه بېل جنسونه وي.");
   const reportedCosts={"پسته کتکوري":5.444,"پسته کتگوري":5.444,"پسته کتګوري":5.444,"شاه پسند":6.723,"کیک تازه":3.531,"بسکویت سندویچي":4.866,"بسکویت سندویچی":4.866,"کیک مونس ساده":5.451};
   for(const v of grouped.values()){
-   const current=Number(v.p.cost)||0,currentQty=Number(v.p.qty)||0,name=String(v.name||v.p.name||"").trim(),reported=reportedCosts[name];
+   const current=Number(v.p.cost)||0,currentQty=Number(v.p.qty)||0,name=String(v.name||v.p.name||"").trim(),reported=reportedCosts[name],factor=typeof saleFactorForUnit==="function"?saleFactorForUnit(v.p,v.p.tradeUnit||v.p.unit||"واحد"):(Number(v.p.unitFactor)||1),shownCost=current*factor;
    if(currentQty<=0)throw new Error(name+" موجودي صفر ده؛ هېڅ جنس بدل نه شو.");
-   if(reported===undefined||Math.abs(current-reported)>0.03)throw new Error(name+" اوسنی نرخ د ورکړل شويو موجودۍ نرخونو سره برابر نه دی؛ هېڅ جنس بدل نه شو.");
+   if(reported===undefined||Math.abs(shownCost-reported)>0.03)throw new Error(name+" د واحد بدلون له مخې اوسنی نرخ د ورکړل شوي نرخ سره برابر نه دی؛ هېڅ جنس بدل نه شو.");
   }
  }catch(e){return alert("خوندي ارزونه: "+(e?.message||"ناسم معلومات")+"؛ هېڅ حساب نه دی بدل شوی.");}
  const preview=[...grouped.values()].map(v=>{const q=Number(v.p.qty)||0;return v.name+": اصلي "+money(v.goods/q)+" + د ۶۲۰ ونډه "+money(v.share/q)+" = "+money((v.goods+v.share)/q);}).join("\\n");
