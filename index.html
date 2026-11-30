@@ -4695,7 +4695,8 @@ function openPurchaseInvoiceEditor(encodedKey){
  document.body.appendChild(modal);
  const summary=()=>{const box=document.getElementById("purchaseEditSummary");if(!box)return;let goods=0,kg=0;modal.querySelectorAll("[data-purchase-edit-row]").forEach(row=>{const q=Number(row.querySelector('[data-field="qty"]')?.value)||0,pr=Number(row.querySelector('[data-field="price"]')?.value)||0,unit=row.querySelector('[data-field="unit"]')?.value||"",w=Number(row.querySelector('[data-field="unitWeight"]')?.value)||unitWeightInKg(unit)||0;goods+=q*pr;kg+=q*w;});const companyFreight=Math.max(0,Number(document.getElementById("purchaseEditCompanyFreight")?.value)||0),truck=Math.max(0,Number(document.getElementById("purchaseEditTruck")?.value)||0),labor=Math.max(0,Number(document.getElementById("purchaseEditLabor")?.value)||0),paid=Math.max(0,Number(document.getElementById("purchaseEditPaid")?.value)||0),truckPaid=Math.max(0,Number(document.getElementById("purchaseEditTruckPaid")?.value)||0),laborPaid=Math.max(0,Number(document.getElementById("purchaseEditLaborPaid")?.value)||0),extra=companyFreight+truck+labor;box.innerHTML="د جنسونو قیمت: <b>"+money(goods)+"</b><br>🏢 د شرکت کرایه: <b>"+money(companyFreight)+"</b><br>🚛 د غټ موټر کرایه: <b>"+money(truck)+"</b><br>👷 د کاریګرو مزدوري: <b>"+money(labor)+"</b><br>ټول تمام شوی قیمت: <b>"+money(goods+extra)+"</b><br>د شرکت پاتې پور: <b>"+money(Math.max(0,goods+companyFreight-paid))+"</b><br>د غټ موټر پاتې: <b>"+money(Math.max(0,truck-truckPaid))+"</b><br>د کاریګرو پاتې: <b>"+money(Math.max(0,labor-laborPaid))+"</b><br>ټول وزن: <b>"+kg.toLocaleString("en-US",{maximumFractionDigits:3})+" کیلو</b>";};
  modal.addEventListener("input",summary);modal.addEventListener("change",summary);summary();
- document.getElementById("allocateExtra620ByWeight").onclick=()=>{
+ const allocate620Button=modal.querySelector("#allocateExtra620ByWeight");
+ allocate620Button?.addEventListener("click",()=>{
  const target=620;
  if(rows.some(x=>x.extra620AllocatedAt))return alert("اضافي ۶۲۰ افغانۍ د دې رسید لپاره مخکې وېشل شوې دي؛ بیا یې مه وېشه.");
  if(rows.some(x=>x.duplicate620RemovedAt))return alert("د ۶۲۰ پخوانۍ اصلاح لا نښه لري. لومړی د نرخونو حالت باید وکتل شي؛ هېڅ بدلون ونه شو.");
@@ -4732,7 +4733,7 @@ function openPurchaseInvoiceEditor(encodedKey){
   rows.forEach(x=>{delete x.extra620AllocatedAt;delete x.extra620AllocatedAmount;});
   alert("اصلاح خوندي نه شوه؛ پخواني نرخونه وساتل شول. "+(e?.message||""));
  }
-};
+});
 document.getElementById("removeDuplicate620Allocation").onclick=()=>{
   const target=620;
   if(rows.some(x=>x.duplicate620RemovedAt))return alert("د دې رسید اضافي ۶۲۰ افغانۍ مخکې لرې شوې دي؛ بیا بدلون نه کېږي.");
