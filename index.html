@@ -4691,7 +4691,7 @@ function openPurchaseInvoiceEditor(encodedKey){
  '<div id="purchaseEditSummary" style="background:#f0f5fb;padding:12px;border-radius:10px;margin:12px 0;line-height:2"></div>'+
  '<p style="font-size:12px;color:#9a5b12">یادونه: د دې رسید پخواني وېشل شوي مصارف: '+money(oldExtra)+' AFN · اوسني جلا مصارف: '+money(oldCompanyFreight+oldTruck+oldLabor)+' AFN. د خوندي کولو پر مهال پخوانۍ ونډه له موجودۍ ایستل کېږي او نوې ونډه یوازې یو ځل ورزیاتېږي. مخکې ورکړل شوې ۹۲،۵۰۰ افغانۍ بیا له صندوقه نه ایستل کېږي.</p>'+
  '<p style="font-size:12px;color:#64748b">که د همدې جنس له دې رسید وروسته خرڅلاو یا بل خرید شوی وي، د هغه جنس مقدار/نرخ د پخوانۍ ګټې د ساتلو لپاره نه بدلېږي.</p>'+
- '<button id="removeDuplicate620Allocation" type="button" disabled style="width:100%;padding:14px;margin:8px 0;background:#94a3b8;color:white;border:0;border-radius:12px;font-weight:800;opacity:.8">⛔ د ۶۲۰ افغانیو اصلاح موقتي بنده ده — تر حسابي کتنې پورې مه یې کاروه</button><button id="savePurchaseExpenseOnly" type="button" style="width:100%;padding:14px;margin:8px 0;background:#0f766e;color:white;border:0;border-radius:12px;font-weight:800">🛡️ یوازې د موټر/کاریګرو کرایه خوندي کړه (جنسونه او پخوانی وېش نه بدلوي)</button><button id="savePurchaseInvoiceFull" type="button" class="primary" style="width:100%;padding:14px">💾 ټول بدلونونه خوندي کړه</button></div>';
+ '<button id="restoreZeroPurchaseCosts" type="button" style="width:100%;padding:14px;margin:8px 0;background:#b91c1c;color:white;border:0;border-radius:12px;font-weight:800">↩️ د دې اصلاح له امله صفر شوي د خرید نرخونه بېرته راګرځوه</button><button id="removeDuplicate620Allocation" type="button" disabled style="width:100%;padding:12px;margin:5px 0;background:#94a3b8;color:white;border:0;border-radius:12px;font-weight:800">⛔ د ۶۲۰ اصلاح بنده ده</button><button id="savePurchaseExpenseOnly" type="button" style="width:100%;padding:14px;margin:8px 0;background:#0f766e;color:white;border:0;border-radius:12px;font-weight:800">🛡️ یوازې د موټر/کاریګرو کرایه خوندي کړه (جنسونه او پخوانی وېش نه بدلوي)</button><button id="savePurchaseInvoiceFull" type="button" class="primary" style="width:100%;padding:14px">💾 ټول بدلونونه خوندي کړه</button></div>';
  document.body.appendChild(modal);
  const summary=()=>{const box=document.getElementById("purchaseEditSummary");if(!box)return;let goods=0,kg=0;modal.querySelectorAll("[data-purchase-edit-row]").forEach(row=>{const q=Number(row.querySelector('[data-field="qty"]')?.value)||0,pr=Number(row.querySelector('[data-field="price"]')?.value)||0,unit=row.querySelector('[data-field="unit"]')?.value||"",w=Number(row.querySelector('[data-field="unitWeight"]')?.value)||unitWeightInKg(unit)||0;goods+=q*pr;kg+=q*w;});const companyFreight=Math.max(0,Number(document.getElementById("purchaseEditCompanyFreight")?.value)||0),truck=Math.max(0,Number(document.getElementById("purchaseEditTruck")?.value)||0),labor=Math.max(0,Number(document.getElementById("purchaseEditLabor")?.value)||0),paid=Math.max(0,Number(document.getElementById("purchaseEditPaid")?.value)||0),truckPaid=Math.max(0,Number(document.getElementById("purchaseEditTruckPaid")?.value)||0),laborPaid=Math.max(0,Number(document.getElementById("purchaseEditLaborPaid")?.value)||0),extra=companyFreight+truck+labor;box.innerHTML="د جنسونو قیمت: <b>"+money(goods)+"</b><br>🏢 د شرکت کرایه: <b>"+money(companyFreight)+"</b><br>🚛 د غټ موټر کرایه: <b>"+money(truck)+"</b><br>👷 د کاریګرو مزدوري: <b>"+money(labor)+"</b><br>ټول تمام شوی قیمت: <b>"+money(goods+extra)+"</b><br>د شرکت پاتې پور: <b>"+money(Math.max(0,goods+companyFreight-paid))+"</b><br>د غټ موټر پاتې: <b>"+money(Math.max(0,truck-truckPaid))+"</b><br>د کاریګرو پاتې: <b>"+money(Math.max(0,labor-laborPaid))+"</b><br>ټول وزن: <b>"+kg.toLocaleString("en-US",{maximumFractionDigits:3})+" کیلو</b>";};
  modal.addEventListener("input",summary);modal.addEventListener("change",summary);summary();
@@ -4738,6 +4738,39 @@ function openPurchaseInvoiceEditor(encodedKey){
    alert("اصلاح خوندي نه شوه؛ پخواني نرخونه بېرته وساتل شول. "+(e?.message||""));
   }
  };
+document.getElementById("restoreZeroPurchaseCosts").onclick=()=>{
+ const markedRows=rows.filter(x=>x.duplicate620RemovedAt);
+ if(!markedRows.length)return alert("د دې رسید د اصلاح نښه نه ده موندل شوې؛ په نرخونو کې هېڅ بدلون ونه شو.");
+ const totalWeight=rows.reduce((n,x)=>n+(Number(x.weightKg)||((Number(x.qty)||0)*(Number(x.unitWeightKg)||0))),0);
+ if(totalWeight<=0)return alert("د رسید وزن نشته؛ نرخونه په خوندي ډول نه شي بېرته راګرځېدای.");
+ const grouped=new Map();
+ for(const x of markedRows){
+  const id=String(x.productId),p=db.products.find(z=>String(z.id)===id);
+  if(!p)return alert("جنس ونه موندل شو: "+(x.productName||id)+"؛ هېڅ بدلون ونه شو.");
+  const qty=Number(x.qty)||0,stockQty=Number(x.stockQty??(qty*(Number(x.unitFactor)||1)));
+  const w=Number(x.weightKg)||qty*(Number(x.unitWeightKg)||0);
+  if(stockQty<=0)return alert("د "+(x.productName||"جنس")+" د اخیستل شوي مقدار معلومات ناسم دي؛ هېڅ بدلون ونه شو.");
+  const share=620*w/totalWeight;
+  const v=grouped.get(id)||{p,share:0,purchasedQty:0};
+  v.share+=share;v.purchasedQty+=stockQty;grouped.set(id,v);
+ }
+ if(!confirm("د دې رسید د ۶۲۰ افغانیو وروستۍ اصلاح به بېرته واړول شي او د پنځو جنسونو د خرید نرخونه به د اصلاح مخکې حالت ته ورنږدې شي. مقدار، صندوق، پورونه او رسیدونه نه بدلېږي. دوام ورکړو؟"))return;
+ const before=[];
+ try{
+  for(const v of grouped.values()){
+   const currentQty=Math.max(0,Number(v.p.qty)||0);
+   const addBack=currentQty>0?v.share*Math.min(1,currentQty/v.purchasedQty)/currentQty:v.share/v.purchasedQty;
+   before.push({p:v.p,cost:Number(v.p.cost)||0});
+   v.p.cost=(Number(v.p.cost)||0)+addBack;
+  }
+  markedRows.forEach(x=>delete x.duplicate620RemovedAt);
+  saveDB();modal.remove();renderPurchases();refreshAll();
+  alert("د دې اصلاح له امله د جنسونو د خرید نرخونه بېرته ورزیات شول. ۶۲۰ افغانیو اصلاح لغوه شوه؛ پورونه، صندوق او مقدارونه نه دي بدل شوي.");
+ }catch(e){
+  before.forEach(v=>v.p.cost=v.cost);
+  alert("بېرته راګرځول خوندي نه شول؛ نرخونه پخواني حالت ته وساتل شول. "+(e?.message||""));
+ }
+};
 document.getElementById("savePurchaseExpenseOnly").onclick=()=>{
   const truck=Number(document.getElementById("purchaseEditTruck").value);
   const labor=Number(document.getElementById("purchaseEditLabor").value);
