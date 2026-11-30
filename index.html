@@ -4704,7 +4704,7 @@ function openPurchaseInvoiceEditor(encodedKey){
   if(laterPurchase)return alert("د دې رسید له نېټې وروسته په همدې جنسونو کې بل خرید شوی. د نرخ د خوندي ساتلو لپاره اتومات اصلاح بنده ده؛ هېڅ بدلون ونه شو.");
   const changes=[],productBefore=new Map(),byProduct=new Map();
   let availableExtra=0;
-  rows.forEach(x=>{
+  try{ rows.forEach(x=>{
    const qty=Number(x.qty)||0,stockQty=Number(x.stockQty??(qty*(Number(x.unitFactor)||1)));
    const goods=Number(x.goodsTotal??(qty*(Number(x.price)||0)));
    const extraFromTotal=Math.max(0,Number(x.total||0)-goods);
@@ -4717,7 +4717,7 @@ function openPurchaseInvoiceEditor(encodedKey){
    const v=byProduct.get(String(x.productId))||{share:0,qty:0,product:db.products.find(p=>String(p.id)===String(x.productId))};
    v.share+=share;v.qty+=stockQty;byProduct.set(String(x.productId),v);
    changes.push({row:x,expense:Number(x.expenseShare)||0,price:Number(x.price)||0,total:Number(x.total)||0,marker:x.duplicate620RemovedAt,share,actualExtra,stockQty});
-  });
+  }); }catch(e){return alert("د اصلاح د ارزونې ستونزه: "+(e?.message||"نامعلومه ستونزه")+". هېڅ حساب نه دی بدل شوی.");}
   if(availableExtra<target-0.02)return alert("د رسید په ثبت شويو نرخونو کې د ۶۲۰ اضافي مصرف بشپړ نه ښکاري. هېڅ بدلون ونه شو.");
   for(const [id,v] of byProduct){const p=v.product;if(!p)return alert("یو جنس د موجودۍ په لست کې ونه موندل شو: "+id);if(v.qty<=0||(Number(p.qty)||0)<0)return alert("د جنس موجودي یا د رسید مقدار سم نه دی؛ هېڅ بدلون ونه شو.");productBefore.set(id,{p,cost:Number(p.cost)||0});}
   if(!confirm("یوازې اضافي ۶۲۰ افغانۍ به د جنسونو له تمام‌شوي قیمت څخه لرې شي. لومړنۍ ۶۱۹ افغانۍ، د شرکت ۲۰۰، موټر ۳۹۷ او کاریګرو ۲۳ افغانۍ جلا پورونه، صندوق او مقدارونه به نه بدلېږي. دوام ورکړو؟"))return;
