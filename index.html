@@ -4734,7 +4734,7 @@ function openPurchaseInvoiceEditor(encodedKey){
   alert("اصلاح خوندي نه شوه؛ پخواني نرخونه وساتل شول. "+(e?.message||""));
  }
 });
-document.getElementById("removeDuplicate620Allocation").onclick=()=>{
+document.getElementById("removeDuplicate620Allocation")?.addEventListener("click",()=>{
   const target=620;
   if(rows.some(x=>x.duplicate620RemovedAt))return alert("د دې رسید اضافي ۶۲۰ افغانۍ مخکې لرې شوې دي؛ بیا بدلون نه کېږي.");
   const weightTotal=rows.reduce((n,x)=>n+(Number(x.weightKg)||((Number(x.qty)||0)*(Number(x.unitWeightKg)||0))),0);
@@ -4776,7 +4776,7 @@ document.getElementById("removeDuplicate620Allocation").onclick=()=>{
    marked.forEach(x=>delete x.duplicate620RemovedAt);
    alert("اصلاح خوندي نه شوه؛ پخواني نرخونه بېرته وساتل شول. "+(e?.message||""));
   }
- };
+ });
 document.getElementById("restoreZeroPurchaseCosts").onclick=()=>{
  const markedRows=rows.filter(x=>x.duplicate620RemovedAt);
  if(!markedRows.length)return alert("د دې رسید د اصلاح نښه نه ده موندل شوې؛ په نرخونو کې هېڅ بدلون ونه شو.");
