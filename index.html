@@ -4699,40 +4699,46 @@ function openPurchaseInvoiceEditor(encodedKey){
   const target=620;
   if(rows.some(x=>x.duplicate620RemovedAt))return alert("د دې رسید اضافي ۶۲۰ افغانۍ مخکې لرې شوې دي؛ بیا بدلون نه کېږي.");
   const weightTotal=rows.reduce((n,x)=>n+(Number(x.weightKg)||((Number(x.qty)||0)*(Number(x.unitWeightKg)||0))),0);
-  if(!weightTotal)return alert("د رسید د جنسونو وزن نه دی ثبت؛ خوندي اصلاح نشي کېدای.");
+  if(weightTotal<=0)return alert("د رسید د جنسونو وزن نشته؛ هېڅ بدلون ونه شو.");
   const laterPurchase=(db.purchases||[]).some(x=>!rows.includes(x)&&rows.some(r=>String(r.productId)===String(x.productId))&&String(x.date||"").slice(0,10)>String(first.date||"").slice(0,10));
-  if(laterPurchase)return alert("د دې رسید له نېټې وروسته په همدې جنسونو کې بل خرید شوی. د نرخ د خوندي ساتلو لپاره اتومات اصلاح بنده ده؛ هېڅ بدلون ونه شو.");
-  const changes=[],productBefore=new Map(),byProduct=new Map();
-  let availableExtra=0;
-  try{ rows.forEach(x=>{
-   const qty=Number(x.qty)||0,stockQty=Number(x.stockQty??(qty*(Number(x.unitFactor)||1)));
-   const goods=Number(x.goodsTotal??(qty*(Number(x.price)||0)));
-   const extraFromTotal=Math.max(0,Number(x.total||0)-goods);
-   const extraFromUnit=Math.max(0,(Number(x.price)||0)*stockQty-goods);
-   const actualExtra=Math.max(Number(x.expenseShare)||0,extraFromTotal,extraFromUnit);
-   availableExtra+=actualExtra;
-   const w=Number(x.weightKg)||((qty)*(Number(x.unitWeightKg)||0));
-   const share=target*w/weightTotal;
-   if(share>actualExtra+0.02)throw new Error("د "+(x.productName||"جنس")+" په کرښه کې د مصرف ثبت د ۶۲۰ افغانیو د وېش لپاره کافي نه دی.");
-   const v=byProduct.get(String(x.productId))||{share:0,qty:0,product:db.products.find(p=>String(p.id)===String(x.productId))};
-   v.share+=share;v.qty+=stockQty;byProduct.set(String(x.productId),v);
-   changes.push({row:x,expense:Number(x.expenseShare)||0,price:Number(x.price)||0,total:Number(x.total)||0,marker:x.duplicate620RemovedAt,share,actualExtra,stockQty});
-  }); }catch(e){return alert("د اصلاح د ارزونې ستونزه: "+(e?.message||"نامعلومه ستونزه")+". هېڅ حساب نه دی بدل شوی.");}
-  if(availableExtra<target-0.02)return alert("د رسید په ثبت شويو نرخونو کې د ۶۲۰ اضافي مصرف بشپړ نه ښکاري. هېڅ بدلون ونه شو.");
-  for(const [id,v] of byProduct){const p=v.product;if(!p)return alert("یو جنس د موجودۍ په لست کې ونه موندل شو: "+id);if(v.qty<=0||(Number(p.qty)||0)<0)return alert("د جنس موجودي یا د رسید مقدار سم نه دی؛ هېڅ بدلون ونه شو.");productBefore.set(id,{p,cost:Number(p.cost)||0});}
-  if(!confirm("یوازې اضافي ۶۲۰ افغانۍ به د جنسونو له تمام‌شوي قیمت څخه لرې شي. لومړنۍ ۶۱۹ افغانۍ، د شرکت ۲۰۰، موټر ۳۹۷ او کاریګرو ۲۳ افغانۍ جلا پورونه، صندوق او مقدارونه به نه بدلېږي. دوام ورکړو؟"))return;
+  if(laterPurchase)return alert("له دې رسید وروسته په همدې جنسونو بل خرید شوی. د موجودۍ نرخ خوندي ساتلو لپاره اتومات اصلاح بنده ده؛ هېڅ بدلون ونه شو.");
+  const byProduct=new Map(),before=new Map(),marked=[];
   try{
-   for(const v of byProduct.values()){const p=v.product,currentQty=Number(p.qty)||0,remainingRatio=Math.min(1,Math.max(0,currentQty/v.qty));p.cost=Math.max(0,(Number(p.cost)||0)-(v.share*remainingRatio/Math.max(currentQty,0.0000001)));}
-   changes.forEach(c=>{c.row.expenseShare=Math.max(0,c.actualExtra-c.share);c.row.price=Math.max(0,c.price-c.share/Math.max(c.stockQty,0.0000001));c.row.total=Math.max(0,c.total-c.share);c.row.duplicate620RemovedAt=Date.now();});
+   rows.forEach(x=>{
+    const qty=Number(x.qty)||0,stockQty=Number(x.stockQty??(qty*(Number(x.unitFactor)||1)));
+    const w=Number(x.weightKg)||((qty)*(Number(x.unitWeightKg)||0));
+    if(stockQty<=0||w<0)throw new Error("د "+(x.productName||"جنس")+" مقدار یا وزن ناسم دی.");
+    const share=target*w/weightTotal;
+    const id=String(x.productId),p=db.products.find(z=>String(z.id)===id);
+    if(!p)throw new Error((x.productName||"یو جنس")+" په موجودۍ کې ونه موندل شو.");
+    const v=byProduct.get(id)||{p,share:0,purchasedQty:0};
+    v.share+=share;v.purchasedQty+=stockQty;byProduct.set(id,v);
+   });
+  }catch(e){return alert("د اصلاح ارزونه: "+(e?.message||"نامعلومه ستونزه")+"؛ هېڅ حساب نه دی بدل شوی.");}
+  for(const [id,v] of byProduct){
+   const currentQty=Math.max(0,Number(v.p.qty)||0);
+   if(v.purchasedQty<=0)return alert("د "+(v.p.name||"جنس")+" د اخیستل شوي مقدار معلومات سم نه دي؛ هېڅ بدلون ونه شو.");
+   before.set(id,{p:v.p,cost:Number(v.p.cost)||0});
+   v.currentQty=currentQty;
+  }
+  if(!confirm("اضافي ۶۲۰ افغانۍ به یوازې د همدې رسید د جنسونو له اوسني موجودي تمام‌شوي نرخ څخه د وزن له مخې لرې شي. د پېرود پخواني رسیدونه، د جنس مقدارونه، د شرکت ۲۰۰، موټر ۳۹۷، کاریګرو ۲۳، صندوق او پورونه نه بدلېږي. دوام ورکړو؟"))return;
+  try{
+   for(const [id,v] of byProduct){
+    if(v.currentQty>0){
+     const removable=v.share*Math.min(1,v.currentQty/v.purchasedQty);
+     v.p.cost=Math.max(0,v.cost-removable/v.currentQty);
+    }
+   }
+   rows.forEach(x=>{x.duplicate620RemovedAt=Date.now();marked.push(x);});
    saveDB();modal.remove();renderPurchases();refreshAll();
-   alert("اصلاح وشوه: اضافي ۶۲۰ افغانۍ د وزن له مخې له جنسونو لرې شوې. لومړنۍ ۶۱۹ افغانۍ، جلا پورونه، صندوق او مقدارونه پر خپل ځای پاتې دي.");
+   alert("اصلاح وشوه: ۶۲۰ افغانۍ د وزن له مخې د جنسونو له اوسني موجودي نرخ څخه لرې شوې. د جنس مقدارونه، پېرود رسیدونه، صندوق او پورونه نه دي بدل شوي.");
   }catch(e){
-   changes.forEach(c=>{c.row.expenseShare=c.expense;c.row.price=c.price;c.row.total=c.total;if(c.marker===undefined)delete c.row.duplicate620RemovedAt;else c.row.duplicate620RemovedAt=c.marker;});
-   for(const v of productBefore.values())v.p.cost=v.cost;
-   alert("اصلاح خوندي نه شوه؛ پخواني معلومات بېرته وساتل شول. "+(e?.message||""));
+   before.forEach(v=>v.p.cost=v.cost);
+   marked.forEach(x=>delete x.duplicate620RemovedAt);
+   alert("اصلاح خوندي نه شوه؛ پخواني نرخونه بېرته وساتل شول. "+(e?.message||""));
   }
  };
- document.getElementById("savePurchaseExpenseOnly").onclick=()=>{
+document.getElementById("savePurchaseExpenseOnly").onclick=()=>{
   const truck=Number(document.getElementById("purchaseEditTruck").value);
   const labor=Number(document.getElementById("purchaseEditLabor").value);
   if(!Number.isFinite(truck)||!Number.isFinite(labor)||truck<0||labor<0)return alert("د موټر او کاریګرو کرایه سمه ولیکه");
