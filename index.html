@@ -4750,16 +4750,16 @@ modal.querySelector("#restoreOriginalGoodsCost620")?.addEventListener("click",()
   });
   if(grouped.size!==5)throw new Error("په دې رسید کې باید پنځه بېل جنسونه وي.");
   for(const v of grouped.values()){
-   const current=Number(v.p.cost)||0,expected=v.share/v.stockQty;
-   if(Math.abs(current-expected)>Math.max(0.03,Math.abs(expected)*0.015))throw new Error(v.name+" اوسنی نرخ د ۶۲۰ ونډې له نرخ سره سمون نه لري؛ هېڅ جنس بدل نه شو.");
-   if(Number(v.p.qty)<=0)throw new Error(v.name+" موجودي صفر ده؛ هېڅ جنس بدل نه شو.");
+   const current=Number(v.p.cost)||0,currentQty=Number(v.p.qty)||0,expected=v.share/currentQty;
+   if(currentQty<=0)throw new Error(v.name+" موجودي صفر ده؛ هېڅ جنس بدل نه شو.");
+   if(Math.abs(current-expected)>Math.max(0.03,Math.abs(expected)*0.015))throw new Error(v.name+" اوسنی نرخ د ټولې موجودۍ د ۶۲۰ ونډې له نرخ سره سمون نه لري؛ هېڅ جنس بدل نه شو.");
   }
  }catch(e){return alert("خوندي ارزونه: "+(e?.message||"ناسم معلومات")+"؛ هېڅ حساب نه دی بدل شوی.");}
- const preview=[...grouped.values()].map(v=>v.name+": اصلي "+money(v.goods/v.stockQty)+" + د ۶۲۰ ونډه "+money(v.share/v.stockQty)+" = "+money((v.goods+v.share)/v.stockQty)).join("\\n");
+ const preview=[...grouped.values()].map(v=>{const q=Number(v.p.qty)||0;return v.name+": اصلي "+money(v.goods/q)+" + د ۶۲۰ ونډه "+money(v.share/q)+" = "+money((v.goods+v.share)/q);}).join("\\n");
  if(!confirm("د پنځو جنسونو اصلي نرخونه به د اوسني ۶۲۰ ونډې نرخ ته ورزیات شي:\\n"+preview+"\\nیوازې د موجودۍ خرید نرخونه بدلېږي؛ صندوق، مقدارونه، اصلي خرید، د شرکت ۲۰۰، موټر ۳۹۷ او کاریګرو ۲۳ نه بدلېږي. دوام ورکړو؟"))return;
  const before=[];
  try{
-  for(const v of grouped.values()){before.push({p:v.p,cost:Number(v.p.cost)||0});v.p.cost=(Number(v.p.cost)||0)+v.goods/v.stockQty;}
+  for(const v of grouped.values()){const currentQty=Number(v.p.qty)||0;if(currentQty<=0)throw new Error(v.name+" موجودي صفر ده.");before.push({p:v.p,cost:Number(v.p.cost)||0});v.p.cost=(Number(v.p.cost)||0)+v.goods/currentQty;}
   rows.forEach(x=>{x.goodsCostRestoredAt=Date.now();x.goodsCostRestoredAmount=Number(x.goodsTotal??((Number(x.qty)||0)*Number(x.price||0)));});
   saveDB();modal.remove();renderPurchases();refreshAll();
   alert("اصلي خرید نرخونه بېرته ورزیات شول؛ د ۶۲۰ ونډه پاتې ده. صندوق، مقدارونه او پورونه نه دي بدل شوي.");
