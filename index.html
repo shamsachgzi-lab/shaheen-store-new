@@ -3186,6 +3186,11 @@ function closeProductFormPage(){show("products");}
   <div class="customer-report-block"><h4>د دې میاشتې خرڅلاو، نغدې او پور</h4><div id="customerMonthlySalesSummary"><small>معلومات نشته</small></div><div id="customerMonthlySalesReport"></div></div>
   <div class="customer-report-block"><h4>د دې میاشتې ترلاسه شوې پیسې</h4><div id="customerMonthlyReport"><small>په دې میاشت کې پیسې نه دي ترلاسه شوې</small></div></div>
  </details>
+ <details class="customer-reports" style="margin:10px 0">
+  <summary>📚 د ټولو مشتریانو د معاملاتو تاریخچه — له ۱ لیندۍ</summary>
+  <div id="allCustomersHistorySummary" class="customer-report-block"><small>راپور چمتو کېږي...</small></div>
+  <div id="allCustomersHistoryList"></div>
+ </details>
  <div class="customer-tabs">
   <button class="selected" id="customerTabAll" onclick="setCustomerView('all')">ټول</button>
   <button id="customerTabActive" onclick="setCustomerView('active')">اوسني</button>
@@ -5083,7 +5088,26 @@ function renderCustomers(){
    '<div style="padding:9px 2px;border-bottom:1px solid #e5e7eb"><b>'+safe(x.name)+'</b><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;margin-top:5px"><span>ټول: '+money(x.total)+'</span><span>نغدي: '+money(x.cash)+'</span><span>پور: '+money(x.debt)+'</span></div></div>'
   ).join(""):"<small>په دې میاشت کې د مشتریانو خرڅلاو نشته</small>";
   document.getElementById("customerMonthlyReport").innerHTML=customerReport(customerReceipts.filter(p=>inCurrentSolarMonth(p.date)),"په دې میاشت کې پیسې نه دي ترلاسه شوې");
- const monthly=customerRecords.filter(c=>c.monthlyPayer===true);
+ const allCustomerIds=new Set(db.customers.map(x=>String(x.id)));
+  const isCustomerSale=x=>(x.customerId!=null&&allCustomerIds.has(String(x.customerId)))||db.customers.some(y=>y.name===x.customer);
+  const monthSalesAll=(db.sales||[]).filter(x=>inCurrentSolarMonth(x.date)&&isCustomerSale(x));
+  const monthReceiptsAll=(db.payments||[]).filter(x=>x.type==="customer"&&inCurrentSolarMonth(x.date));
+  const monthPayoutsAll=(db.payments||[]).filter(x=>x.type==="customer_out"&&inCurrentSolarMonth(x.date));
+  const saleGroups=new Map();
+  monthSalesAll.forEach(x=>{
+   const key=String(x.invoice||x.id);let g=saleGroups.get(key);
+   if(!g){const person=(x.customerId!=null?customerById.get(String(x.customerId)):null)||customerByName.get(String(x.customer));g={kind:"sale",date:x.date||"",customer:person?.name||x.customer||"نامعلوم مشتری",invoice:x.invoice||x.id,rows:[],total:0,paid:0,debt:0,profit:0};saleGroups.set(key,g);}
+   g.rows.push(x);g.total+=Number(x.total||0);g.paid+=Number(x.paid||0);g.debt+=Number(x.debt||0);g.profit+=Number(x.profit||0);
+  });
+  const allHistory=[...[...saleGroups.values()],...monthReceiptsAll.map(x=>({kind:"received",date:x.date||"",customer:x.personName||customerById.get(String(x.personId))?.name||"نامعلوم مشتری",amount:Number(x.amount||0),note:x.note||""})),...monthPayoutsAll.map(x=>({kind:"paid",date:x.date||"",customer:x.personName||customerById.get(String(x.personId))?.name||"نامعلوم مشتری",amount:Number(x.amount||0),note:x.note||""}))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const sumHistory=(arr,k)=>arr.reduce((n,x)=>n+Number(x[k]||0),0);
+  document.getElementById("allCustomersHistorySummary").innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px"><div><small>د جنسونو خرڅلاو</small><b style="display:block">'+money(sumHistory(monthSalesAll,"total"))+'</b></div><div><small>د خرڅلاو پور</small><b style="display:block">'+money(sumHistory(monthSalesAll,"debt"))+'</b></div><div><small>مشتریانو راکړې پیسې</small><b style="display:block">'+money(sumHistory(monthReceiptsAll,"amount"))+'</b></div><div><small>مشتریانو ته ورکړې پیسې</small><b style="display:block">'+money(sumHistory(monthPayoutsAll,"amount"))+'</b></div></div><small style="display:block;margin-top:8px">د لیندۍ له لومړۍ نېټې تر نن پورې · ټولې معاملې: '+allHistory.length+'</small>';
+  document.getElementById("allCustomersHistoryList").innerHTML=allHistory.map(h=>{
+   if(h.kind==="received")return '<div class="item"><b>💵 '+safe(h.customer)+' — پیسې یې راکړې</b><div>'+safe(jalaliDisplayDate(h.date))+' · <strong>'+money(h.amount)+'</strong></div>'+(h.note?'<small>'+safe(h.note)+'</small>':'')+'</div>';
+   if(h.kind==="paid")return '<div class="item"><b>💸 '+safe(h.customer)+' — ما پیسې ورکړې</b><div>'+safe(jalaliDisplayDate(h.date))+' · <strong>'+money(h.amount)+'</strong></div>'+(h.note?'<small>'+safe(h.note)+'</small>':'')+'</div>';
+   return '<div class="item"><b>🧾 '+safe(h.customer)+' · '+safe(jalaliDisplayDate(h.date))+' · رسید '+safe(h.invoice)+'</b><div>'+h.rows.map(x=>'<div>• '+safe(x.productName||"جنس")+' '+safe(x.qty)+' '+safe(unitLabel(x.unit||""))+' — '+money(x.total)+'</div>').join("")+'</div><div>ټول: '+money(h.total)+' · نغدې: '+money(h.paid)+' · پور: '+money(h.debt)+'</div></div>';
+  }).join("")||"<small>له ۱ لیندۍ تر اوسه د مشتریانو معامله نه ده ثبت شوې.</small>";
+  const monthly=customerRecords.filter(c=>c.monthlyPayer===true);
  const credit=customerRecords.filter(c=>Number(c.debt)<0);
  const base=customerView==="active"?active:customerView==="old"?old:customerView==="monthly"?monthly:customerView==="credit"?credit:customerRecords;
  const list=base.filter(c=>String(c.name).toLowerCase().includes(q)||String(c.father||"").toLowerCase().includes(q)||String(c.phone||"").includes(q)||String(c.village||"").toLowerCase().includes(q)||String(c.area||"").toLowerCase().includes(q));
