@@ -6670,7 +6670,7 @@ function stockValueNow(){
 function monthPeriod(){
  const now=today(),month=now.slice(0,7);
  const dates=[...db.sales,...db.purchases,...db.expenses].map(x=>String(x.date||"")).filter(d=>d.slice(0,7)===month).sort();
- const start=db.monthStart&&String(db.monthStart).slice(0,7)===month?db.monthStart:(dates[0]||month+"-01");
+ const start=month+"-01"; // میاشتنی راپور تل د لمریزې میاشتې له لومړۍ ورځې پیلېږي؛ د پخواني monthStart نېټه یې نه محدودوي.
  return {month,start,end:now};
 }
 function renderMonthOverview(){
