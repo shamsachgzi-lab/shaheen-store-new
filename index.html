@@ -6668,10 +6668,12 @@ function stockValueNow(){
  return db.products.reduce((n,p)=>n+(Number(p.qty)||0)*(Number(p.cost)||0),0);
 }
 function monthPeriod(){
- const now=today(),month=now.slice(0,7);
- const dates=[...db.sales,...db.purchases,...db.expenses].map(x=>String(x.date||"")).filter(d=>d.slice(0,7)===month).sort();
- const start=month+"-01"; // میاشتنی راپور تل د لمریزې میاشتې له لومړۍ ورځې پیلېږي؛ د پخواني monthStart نېټه یې نه محدودوي.
- return {month,start,end:now};
+ const now=today();
+ const parts=new Intl.DateTimeFormat("en-u-ca-persian",{year:"numeric",month:"numeric"}).formatToParts(new Date(now+"T12:00:00"));
+ const get=k=>Number(jalaliDigits(parts.find(p=>p.type===k)?.value||""));
+ const jy=get("year"),jm=get("month");
+ const start=jalaliToISO(jy,jm,1);
+ return {month:now.slice(0,7),start:start||now.slice(0,7)+"-01",end:now};
 }
 function renderMonthOverview(){
  const box=document.getElementById("monthOverview");if(!box)return;
