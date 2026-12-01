@@ -3183,6 +3183,7 @@ function closeProductFormPage(){show("products");}
  <details class="customer-reports">
   <summary>📊 د پیسو ورځنی او میاشتنی راپور</summary>
   <div class="customer-report-block"><h4>نن ترلاسه شوې پیسې</h4><div id="customerDailyReport"><small>نن هېڅ مشتری پیسې نه دي راکړې</small></div></div>
+  <div class="customer-report-block"><h4>د دې میاشتې خرڅلاو، نغدې او پور</h4><div id="customerMonthlySalesSummary"><small>معلومات نشته</small></div><div id="customerMonthlySalesReport"></div></div>
   <div class="customer-report-block"><h4>د دې میاشتې ترلاسه شوې پیسې</h4><div id="customerMonthlyReport"><small>په دې میاشت کې پیسې نه دي ترلاسه شوې</small></div></div>
  </details>
  <div class="customer-tabs">
@@ -5060,6 +5061,27 @@ function renderCustomers(){
    return rows.length?rows.map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid #e5e7eb"><b>${safe(x.name)}</b><strong style="color:#087f4b;white-space:nowrap">${money(x.total)}</strong></div>`).join(""):`<small>${emptyText}</small>`;
   };
   document.getElementById("customerDailyReport").innerHTML=customerReport(customerReceipts.filter(p=>String(p.date||"").slice(0,10)===todayKey),"نن هېڅ مشتری پیسې نه دي راکړې");
+  const monthlySales=(db.sales||[]).filter(x=>inCurrentSolarMonth(x.date));
+  const salesByCustomer=new Map();
+  monthlySales.forEach(x=>{
+   const customer=(x.customerId!=null?customerById.get(String(x.customerId)):null)||customerByName.get(String(x.customer));
+   const key=customer?String(customer.id):String(x.customer||"unknown");
+   let item=salesByCustomer.get(key);
+   if(!item){item={name:customer?customer.name:(x.customer||"نامعلوم مشتری"),total:0,cash:0,debt:0};salesByCustomer.set(key,item);}
+   item.total+=Number(x.total||0);item.cash+=Number(x.paid||0);item.debt+=Number(x.debt||0);
+  });
+  const salesRows=[...salesByCustomer.values()].sort((a,b)=>b.total-a.total);
+  const salesTotal=monthlySales.reduce((n,x)=>n+Number(x.total||0),0);
+  const salesCash=monthlySales.reduce((n,x)=>n+Number(x.paid||0),0);
+  const salesDebt=monthlySales.reduce((n,x)=>n+Number(x.debt||0),0);
+  document.getElementById("customerMonthlySalesSummary").innerHTML=
+   '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0">'+
+   '<div style="background:#f1f6fc;padding:8px;border-radius:9px;text-align:center"><small>ټول خرڅلاو</small><b style="display:block">'+money(salesTotal)+'</b></div>'+
+   '<div style="background:#e8f7ed;padding:8px;border-radius:9px;text-align:center"><small>نغدي</small><b style="display:block">'+money(salesCash)+'</b></div>'+
+   '<div style="background:#fff5e6;padding:8px;border-radius:9px;text-align:center"><small>پور</small><b style="display:block">'+money(salesDebt)+'</b></div></div>';
+  document.getElementById("customerMonthlySalesReport").innerHTML=salesRows.length?salesRows.map(x=>
+   '<div style="padding:9px 2px;border-bottom:1px solid #e5e7eb"><b>'+safe(x.name)+'</b><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;margin-top:5px"><span>ټول: '+money(x.total)+'</span><span>نغدي: '+money(x.cash)+'</span><span>پور: '+money(x.debt)+'</span></div></div>'
+  ).join(""):"<small>په دې میاشت کې د مشتریانو خرڅلاو نشته</small>";
   document.getElementById("customerMonthlyReport").innerHTML=customerReport(customerReceipts.filter(p=>inCurrentSolarMonth(p.date)),"په دې میاشت کې پیسې نه دي ترلاسه شوې");
  const monthly=customerRecords.filter(c=>c.monthlyPayer===true);
  const credit=customerRecords.filter(c=>Number(c.debt)<0);
