@@ -5035,10 +5035,14 @@ function renderCustomers(){
  document.getElementById("activeCustomerDebt").textContent=money(debtOf(active));
  document.getElementById("oldCustomerDebt").textContent=money(debtOf(old));
  document.getElementById("allCustomerDebt").textContent=money(debtOf(db.customers));
-  const todayKey=today(),monthKey=todayKey.slice(0,7);
+  const todayKey=today();
+  const solarParts=new Intl.DateTimeFormat("en-u-ca-persian",{year:"numeric",month:"numeric"}).formatToParts(new Date(todayKey+"T12:00:00"));
+  const solarGet=k=>Number(jalaliDigits(solarParts.find(p=>p.type===k)?.value||""));
+  const solarMonthStart=jalaliToISO(solarGet("year"),solarGet("month"),1)||todayKey;
+  const inCurrentSolarMonth=d=>{const date=String(d||"").slice(0,10);return date>=solarMonthStart&&date<=todayKey;};
   const customerReceipts=(db.payments||[]).filter(p=>p.type==="customer");
   const receivedToday=customerReceipts.filter(p=>String(p.date||"").slice(0,10)===todayKey).reduce((n,p)=>n+Number(p.amount||0),0);
-  const receivedMonth=customerReceipts.filter(p=>String(p.date||"").slice(0,7)===monthKey).reduce((n,p)=>n+Number(p.amount||0),0);
+  const receivedMonth=customerReceipts.filter(p=>inCurrentSolarMonth(p.date)).reduce((n,p)=>n+Number(p.amount||0),0);
   document.getElementById("customerReceivedToday").textContent=money(receivedToday);
   document.getElementById("customerReceivedMonth").textContent=money(receivedMonth);
   const customerById=new Map(db.customers.map(c=>[String(c.id),c]));
@@ -5056,7 +5060,7 @@ function renderCustomers(){
    return rows.length?rows.map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid #e5e7eb"><b>${safe(x.name)}</b><strong style="color:#087f4b;white-space:nowrap">${money(x.total)}</strong></div>`).join(""):`<small>${emptyText}</small>`;
   };
   document.getElementById("customerDailyReport").innerHTML=customerReport(customerReceipts.filter(p=>String(p.date||"").slice(0,10)===todayKey),"نن هېڅ مشتری پیسې نه دي راکړې");
-  document.getElementById("customerMonthlyReport").innerHTML=customerReport(customerReceipts.filter(p=>String(p.date||"").slice(0,7)===monthKey),"په دې میاشت کې پیسې نه دي ترلاسه شوې");
+  document.getElementById("customerMonthlyReport").innerHTML=customerReport(customerReceipts.filter(p=>inCurrentSolarMonth(p.date)),"په دې میاشت کې پیسې نه دي ترلاسه شوې");
  const monthly=customerRecords.filter(c=>c.monthlyPayer===true);
  const credit=customerRecords.filter(c=>Number(c.debt)<0);
  const base=customerView==="active"?active:customerView==="old"?old:customerView==="monthly"?monthly:customerView==="credit"?credit:customerRecords;
