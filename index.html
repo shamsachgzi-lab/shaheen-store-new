@@ -5150,8 +5150,9 @@ function renderCustomerDetail(monthFilter="",archiveId="current",historyType="al
  const c=db.customers.find(x=>x.id===currentCustomerId);
  if(!c){currentCustomerId="";renderCustomers();return;}
  const allSales=db.sales.filter(x=>x.customerId===c.id||(!x.customerId&&x.customer===c.name));
- const allReceipts=(db.payments||[]).filter(p=>p.type==="customer"&&(p.personId===c.id||(!p.personId&&p.personName===c.name)));
- const allPayouts=(db.payments||[]).filter(p=>p.type==="customer_out"&&(p.personId===c.id||(!p.personId&&p.personName===c.name)));
+ const sameCustomerPayment=p=>String(p.personId??"").trim()===String(c.id??"").trim()||String(p.personName??"").trim()===String(c.name??"").trim();
+ const allReceipts=(db.payments||[]).filter(p=>p.type==="customer"&&sameCustomerPayment(p));
+ const allPayouts=(db.payments||[]).filter(p=>p.type==="customer_out"&&sameCustomerPayment(p));
  const archives=Array.isArray(c.accountCycles)?c.accountCycles:[];
  const archivedSaleIds=new Set(archives.flatMap(a=>a.saleIds||[]).map(String));
  const archivedPaymentIds=new Set(archives.flatMap(a=>a.paymentIds||[]).map(String));
@@ -5187,7 +5188,8 @@ function renderCustomerDetail(monthFilter="",archiveId="current",historyType="al
  const monthSum=(arr,key)=>arr.reduce((n,x)=>n+Number(x[key]||0),0);
  const monthStats={sales:monthSum(monthSales,"total"),cash:monthSum(monthSales,"paid"),debt:monthSum(monthSales,"debt"),received:monthSum(monthReceipts,"amount"),payout:monthSum(monthPayouts,"amount"),profit:monthSum(monthSales,"profit")};
  const lindiStart=jalaliToISO(1405,9,1)||"2026-11-22",lindiEnd=today();
- const inLindi=p=>{const d=String(p.date||"").slice(0,10);return !!d&&d>=lindiStart&&d<=lindiEnd;};
+ const normalizeLindiDate=value=>{const raw=String(value||"").trim();if(!raw)return "";const part=raw.slice(0,10),m=/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/.exec(part);if(m&&Number(m[1])<1700)return jalaliToISO(Number(m[1]),Number(m[2]),Number(m[3]))||"";if(/^\\d{4}-\\d{2}-\\d{2}$/.test(part))return part;const d=new Date(raw);return Number.isFinite(d.getTime())?d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"):"";};
+ const inLindi=p=>{const d=normalizeLindiDate(p.date||p.createdAt||p.timestamp||p.created||p.time);return !!d&&d>=lindiStart&&d<=lindiEnd;};
  const lindiReceipts=allReceipts.filter(inLindi).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  const lindiPayouts=allPayouts.filter(inLindi).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  const lindiReceived=sum(lindiReceipts,"amount"),lindiPaid=sum(lindiPayouts,"amount");
