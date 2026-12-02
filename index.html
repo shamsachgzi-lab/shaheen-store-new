@@ -5045,7 +5045,7 @@ function renderCustomers(){
   const solarParts=new Intl.DateTimeFormat("en-u-ca-persian",{year:"numeric",month:"numeric"}).formatToParts(new Date(todayKey+"T12:00:00"));
   const solarGet=k=>Number(jalaliDigits(solarParts.find(p=>p.type===k)?.value||""));
   const solarMonthStart=jalaliToISO(1405,9,1)||jalaliToISO(solarGet("year"),solarGet("month"),1)||todayKey;
-  const normalizeCustomerReportDate=d=>{const raw=String(d||"").slice(0,10);const m=/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/.exec(raw);if(m&&Number(m[1])<1700)return jalaliToISO(Number(m[1]),Number(m[2]),Number(m[3]))||raw;return raw;};
+  const normalizeCustomerReportDate=d=>{const raw=String(d||"").slice(0,10);const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw);if(m&&Number(m[1])<1700)return jalaliToISO(Number(m[1]),Number(m[2]),Number(m[3]))||raw;return raw;};
   const inCurrentSolarMonth=d=>{const date=normalizeCustomerReportDate(d);return date>=solarMonthStart&&date<=todayKey;};
   const customerReceipts=(db.payments||[]).filter(p=>p.type==="customer");
   const receivedToday=customerReceipts.filter(p=>normalizeCustomerReportDate(p.date)===todayKey).reduce((n,p)=>n+Number(p.amount||0),0);
