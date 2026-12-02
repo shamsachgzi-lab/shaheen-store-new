@@ -5045,11 +5045,14 @@ function renderCustomers(){
   const solarParts=new Intl.DateTimeFormat("en-u-ca-persian",{year:"numeric",month:"numeric"}).formatToParts(new Date(todayKey+"T12:00:00"));
   const solarGet=k=>Number(jalaliDigits(solarParts.find(p=>p.type===k)?.value||""));
   const solarMonthStart=jalaliToISO(1405,9,1)||jalaliToISO(solarGet("year"),solarGet("month"),1)||todayKey;
-  const normalizeCustomerReportDate=d=>{const raw=String(d||"").slice(0,10);const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw);if(m&&Number(m[1])<1700)return jalaliToISO(Number(m[1]),Number(m[2]),Number(m[3]))||raw;return raw;};
-  const inCurrentSolarMonth=d=>{const date=normalizeCustomerReportDate(d);return date>=solarMonthStart&&date<=todayKey;};
+  const normalizeCustomerReportDate=d=>{if(!d)return "";const raw=String(d).trim();const iso=raw.slice(0,10);const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(iso);if(m&&Number(m[1])<1700)return jalaliToISO(Number(m[1]),Number(m[2]),Number(m[3]))||iso;const parsed=new Date(raw);return /^\d{4}-\d{2}-\d{2}$/.test(iso)?iso:(Number.isFinite(parsed.getTime())?parsed.getFullYear()+"-"+String(parsed.getMonth()+1).padStart(2,"0")+"-"+String(parsed.getDate()).padStart(2,"0"):"");};
+  const reportDateOf=x=>normalizeCustomerReportDate(x?.date||x?.createdAt||x?.timestamp||x?.created||x?.time);
+  const inCurrentSolarMonth=d=>{const date=normalizeCustomerReportDate(d);return !!date&&date>=solarMonthStart&&date<=todayKey;};
+  const saleCustomerName=x=>x?.customer||x?.customerName||x?.personName||"";
+  const findSaleCustomer=x=>(x?.customerId!=null?customerById?.get(String(x.customerId)):null)||customerByName?.get(String(saleCustomerName(x)))||null;
   const customerReceipts=(db.payments||[]).filter(p=>p.type==="customer");
-  const receivedToday=customerReceipts.filter(p=>normalizeCustomerReportDate(p.date)===todayKey).reduce((n,p)=>n+Number(p.amount||0),0);
-  const receivedMonth=customerReceipts.filter(p=>inCurrentSolarMonth(p.date)).reduce((n,p)=>n+Number(p.amount||0),0);
+  const receivedToday=customerReceipts.filter(p=>reportDateOf(p)===todayKey).reduce((n,p)=>n+Number(p.amount||0),0);
+  const receivedMonth=customerReceipts.filter(p=>inCurrentSolarMonth(reportDateOf(p))).reduce((n,p)=>n+Number(p.amount||0),0);
   document.getElementById("customerReceivedToday").textContent=money(receivedToday);
   document.getElementById("customerReceivedMonth").textContent=money(receivedMonth);
   const customerById=new Map(db.customers.map(c=>[String(c.id),c]));
@@ -5067,18 +5070,18 @@ function renderCustomers(){
    return rows.length?rows.map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid #e5e7eb"><b>${safe(x.name)}</b><strong style="color:#087f4b;white-space:nowrap">${money(x.total)}</strong></div>`).join(""):`<small>${emptyText}</small>`;
   };
   const dailyRowsSinceMonth=[
-    ...(db.sales||[]).filter(x=>inCurrentSolarMonth(x.date)&&((x.customerId!=null&&customerById.has(String(x.customerId)))||customerByName.has(String(x.customer)))).map(x=>({kind:"sale",date:x.date,customer:(customerById.get(String(x.customerId))||customerByName.get(String(x.customer)))?.name||x.customer||"مشتری",label:"جنس خرڅلاو",amount:Number(x.total||0),detail:"نغدې "+money(x.paid)+" · پور "+money(x.debt)})),
-    ...customerReceipts.filter(p=>inCurrentSolarMonth(p.date)).map(p=>({kind:"received",date:p.date,customer:(customerById.get(String(p.personId))||customerByName.get(String(p.personName)))?.name||p.personName||"مشتری",label:"مشتری پیسې راکړې",amount:Number(p.amount||0),detail:p.note||""})),
+    ...(db.sales||[]).filter(x=>inCurrentSolarMonth(reportDateOf(x))&&((x.customerId!=null&&customerById.has(String(x.customerId)))||customerByName.has(String(saleCustomerName(x))))).map(x=>({kind:"sale",date:reportDateOf(x),customer:(customerById.get(String(x.customerId))||customerByName.get(String(saleCustomerName(x))) )?.name||saleCustomerName(x)||"مشتری",label:"جنس خرڅلاو",amount:Number(x.total||0),detail:"نغدې "+money(x.paid)+" · پور "+money(x.debt)})),
+    ...customerReceipts.filter(p=>inCurrentSolarMonth(p.date)).map(p=>({kind:"received",date:reportDateOf(p),customer:(customerById.get(String(p.personId))||customerByName.get(String(p.personName)))?.name||p.personName||"مشتری",label:"مشتری پیسې راکړې",amount:Number(p.amount||0),detail:p.note||""})),
     ...(db.payments||[]).filter(p=>p.type==="customer_out"&&inCurrentSolarMonth(p.date)).map(p=>({kind:"paid",date:p.date,customer:(customerById.get(String(p.personId))||customerByName.get(String(p.personName)))?.name||p.personName||"مشتری",label:"ما مشتری ته پیسې ورکړې",amount:Number(p.amount||0),detail:p.note||""}))
    ].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
    document.getElementById("customerDailyReport").innerHTML=dailyRowsSinceMonth.length?dailyRowsSinceMonth.map(x=>'<div style="padding:8px 2px;border-bottom:1px solid #e5e7eb"><b>'+safe(x.customer)+' · '+safe(x.label)+'</b><div>'+safe(jalaliDisplayDate(x.date))+' · '+money(x.amount)+'</div>'+(x.detail?'<small>'+safe(x.detail)+'</small>':'')+'</div>').join(""):"<small>له ۱ لیندۍ تر اوسه معامله نه ده ثبت شوې</small>";
-  const monthlySales=(db.sales||[]).filter(x=>inCurrentSolarMonth(x.date));
+  const monthlySales=(db.sales||[]).filter(x=>inCurrentSolarMonth(reportDateOf(x)));
   const salesByCustomer=new Map();
   monthlySales.forEach(x=>{
-   const customer=(x.customerId!=null?customerById.get(String(x.customerId)):null)||customerByName.get(String(x.customer));
-   const key=customer?String(customer.id):String(x.customer||"unknown");
+   const customer=(x.customerId!=null?customerById.get(String(x.customerId)):null)||customerByName.get(String(saleCustomerName(x)));
+   const key=customer?String(customer.id):String(saleCustomerName(x)||"unknown");
    let item=salesByCustomer.get(key);
-   if(!item){item={name:customer?customer.name:(x.customer||"نامعلوم مشتری"),total:0,cash:0,debt:0};salesByCustomer.set(key,item);}
+   if(!item){item={name:customer?customer.name:(saleCustomerName(x)||"نامعلوم مشتری"),total:0,cash:0,debt:0};salesByCustomer.set(key,item);}
    item.total+=Number(x.total||0);item.cash+=Number(x.paid||0);item.debt+=Number(x.debt||0);
   });
   const salesRows=[...salesByCustomer.values()].sort((a,b)=>b.total-a.total);
@@ -5096,16 +5099,16 @@ function renderCustomers(){
   document.getElementById("customerMonthlyReport").innerHTML=customerReport(customerReceipts.filter(p=>inCurrentSolarMonth(p.date)),"له ۱ لیندۍ تر اوسه پیسې نه دي ترلاسه شوې");
  const allCustomerIds=new Set(db.customers.map(x=>String(x.id)));
   const isCustomerSale=x=>(x.customerId!=null&&allCustomerIds.has(String(x.customerId)))||db.customers.some(y=>y.name===x.customer);
-  const monthSalesAll=(db.sales||[]).filter(x=>inCurrentSolarMonth(x.date)&&isCustomerSale(x));
+  const monthSalesAll=(db.sales||[]).filter(x=>inCurrentSolarMonth(reportDateOf(x))&&isCustomerSale(x));
   const monthReceiptsAll=(db.payments||[]).filter(x=>x.type==="customer"&&inCurrentSolarMonth(x.date));
   const monthPayoutsAll=(db.payments||[]).filter(x=>x.type==="customer_out"&&inCurrentSolarMonth(x.date));
   const saleGroups=new Map();
   monthSalesAll.forEach(x=>{
    const key=String(x.invoice||x.id);let g=saleGroups.get(key);
-   if(!g){const person=(x.customerId!=null?customerById.get(String(x.customerId)):null)||customerByName.get(String(x.customer));g={kind:"sale",date:x.date||"",customer:person?.name||x.customer||"نامعلوم مشتری",invoice:x.invoice||x.id,rows:[],total:0,paid:0,debt:0,profit:0};saleGroups.set(key,g);}
+   if(!g){const person=(x.customerId!=null?customerById.get(String(x.customerId)):null)||customerByName.get(String(x.customer));g={kind:"sale",date:reportDateOf(x),customer:person?.name||saleCustomerName(x)||"نامعلوم مشتری",invoice:x.invoice||x.id,rows:[],total:0,paid:0,debt:0,profit:0};saleGroups.set(key,g);}
    g.rows.push(x);g.total+=Number(x.total||0);g.paid+=Number(x.paid||0);g.debt+=Number(x.debt||0);g.profit+=Number(x.profit||0);
   });
-  const allHistory=[...[...saleGroups.values()],...monthReceiptsAll.map(x=>({kind:"received",date:x.date||"",customer:x.personName||customerById.get(String(x.personId))?.name||"نامعلوم مشتری",amount:Number(x.amount||0),note:x.note||""})),...monthPayoutsAll.map(x=>({kind:"paid",date:x.date||"",customer:x.personName||customerById.get(String(x.personId))?.name||"نامعلوم مشتری",amount:Number(x.amount||0),note:x.note||""}))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const allHistory=[...[...saleGroups.values()],...monthReceiptsAll.map(x=>({kind:"received",date:reportDateOf(x),customer:x.personName||customerById.get(String(x.personId))?.name||"نامعلوم مشتری",amount:Number(x.amount||0),note:x.note||""})),...monthPayoutsAll.map(x=>({kind:"paid",date:x.date||"",customer:x.personName||customerById.get(String(x.personId))?.name||"نامعلوم مشتری",amount:Number(x.amount||0),note:x.note||""}))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const sumHistory=(arr,k)=>arr.reduce((n,x)=>n+Number(x[k]||0),0);
   document.getElementById("allCustomersHistorySummary").innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px"><div><small>د جنسونو خرڅلاو</small><b style="display:block">'+money(sumHistory(monthSalesAll,"total"))+'</b></div><div><small>د خرڅلاو پور</small><b style="display:block">'+money(sumHistory(monthSalesAll,"debt"))+'</b></div><div><small>مشتریانو راکړې پیسې</small><b style="display:block">'+money(sumHistory(monthReceiptsAll,"amount"))+'</b></div><div><small>مشتریانو ته ورکړې پیسې</small><b style="display:block">'+money(sumHistory(monthPayoutsAll,"amount"))+'</b></div></div><small style="display:block;margin-top:8px">د لیندۍ له لومړۍ نېټې تر نن پورې · ټولې معاملې: '+allHistory.length+'</small>';
   document.getElementById("allCustomersHistoryList").innerHTML=allHistory.map(h=>{
