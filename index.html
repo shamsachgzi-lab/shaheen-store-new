@@ -8430,6 +8430,7 @@ body.sale-modal-open{
 
 /* SHAHEEN_CUSTOMERS_RENDER_RECOVERY_V2 */
 (function(){
+ const originalCustomerRenderer=window.renderCustomers;
  window.renderCustomers=function(){
   try{
    if(typeof db==="undefined"||!Array.isArray(db.customers))throw new Error("د مشتریانو ذخیره لاسرسی نه لري");
@@ -8437,6 +8438,8 @@ body.sale-modal-open{
    if(typeof currentCustomerId!=="undefined"&&currentCustomerId&&typeof renderCustomerDetail==="function"){root.classList.remove("customer-form-open");renderCustomerDetail();return;}
    if(root.classList.contains("customer-form-open"))return;
    root.classList.remove("customer-ledger-open");
+   // لومړی اصلي renderer چلوو، څو ورځنی/میاشتنی راپور هم تازه کړي؛ ورپسې خوندي renderer د مشتریانو لېست رسموي.
+   try{if(typeof originalCustomerRenderer==="function")originalCustomerRenderer.call(window);}catch(reportError){console.error("Customer reports render:",reportError);}
    const records=db.customers.filter(c=>c&&typeof c==="object");
    let view="all";try{if(typeof customerView!=="undefined")view=customerView;}catch(e){}
    const active=records.filter(c=>(c.type||"active")!=="old"),old=records.filter(c=>c.type==="old"),monthly=records.filter(c=>c.monthlyPayer===true),credit=records.filter(c=>Number(c.debt)<0);
