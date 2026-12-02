@@ -3182,9 +3182,9 @@ function closeProductFormPage(){show("products");}
  </div>
  <details class="customer-reports">
   <summary>📊 د پیسو ورځنی او میاشتنی راپور</summary>
-  <div class="customer-report-block"><h4>نن ترلاسه شوې پیسې</h4><div id="customerDailyReport"><small>نن هېڅ مشتری پیسې نه دي راکړې</small></div></div>
+  <div class="customer-report-block"><h4>د لیندۍ له لومړۍ نېټې ورځنۍ معاملې</h4><div id="customerDailyReport"><small>نن هېڅ مشتری پیسې نه دي راکړې</small></div></div>
   <div class="customer-report-block"><h4>د دې میاشتې خرڅلاو، نغدې او پور</h4><div id="customerMonthlySalesSummary"><small>معلومات نشته</small></div><div id="customerMonthlySalesReport"></div></div>
-  <div class="customer-report-block"><h4>د دې میاشتې ترلاسه شوې پیسې</h4><div id="customerMonthlyReport"><small>په دې میاشت کې پیسې نه دي ترلاسه شوې</small></div></div>
+  <div class="customer-report-block"><h4>د لیندۍ له لومړۍ نېټې تر اوسه ترلاسه شوې پیسې</h4><div id="customerMonthlyReport"><small>په دې میاشت کې پیسې نه دي ترلاسه شوې</small></div></div>
  </details>
  <details class="customer-reports" style="margin:10px 0">
   <summary>📚 د ټولو مشتریانو د معاملاتو تاریخچه — له ۱ لیندۍ</summary>
@@ -5065,7 +5065,12 @@ function renderCustomers(){
    const rows=[...grouped.values()].sort((a,b)=>b.total-a.total);
    return rows.length?rows.map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid #e5e7eb"><b>${safe(x.name)}</b><strong style="color:#087f4b;white-space:nowrap">${money(x.total)}</strong></div>`).join(""):`<small>${emptyText}</small>`;
   };
-  document.getElementById("customerDailyReport").innerHTML=customerReport(customerReceipts.filter(p=>String(p.date||"").slice(0,10)===todayKey),"نن هېڅ مشتری پیسې نه دي راکړې");
+  const dailyRowsSinceMonth=[
+    ...(db.sales||[]).filter(x=>inCurrentSolarMonth(x.date)&&((x.customerId!=null&&customerById.has(String(x.customerId)))||customerByName.has(String(x.customer)))).map(x=>({kind:"sale",date:x.date,customer:(customerById.get(String(x.customerId))||customerByName.get(String(x.customer)))?.name||x.customer||"مشتری",label:"جنس خرڅلاو",amount:Number(x.total||0),detail:"نغدې "+money(x.paid)+" · پور "+money(x.debt)})),
+    ...customerReceipts.filter(p=>inCurrentSolarMonth(p.date)).map(p=>({kind:"received",date:p.date,customer:(customerById.get(String(p.personId))||customerByName.get(String(p.personName)))?.name||p.personName||"مشتری",label:"مشتری پیسې راکړې",amount:Number(p.amount||0),detail:p.note||""})),
+    ...(db.payments||[]).filter(p=>p.type==="customer_out"&&inCurrentSolarMonth(p.date)).map(p=>({kind:"paid",date:p.date,customer:(customerById.get(String(p.personId))||customerByName.get(String(p.personName)))?.name||p.personName||"مشتری",label:"ما مشتری ته پیسې ورکړې",amount:Number(p.amount||0),detail:p.note||""}))
+   ].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+   document.getElementById("customerDailyReport").innerHTML=dailyRowsSinceMonth.length?dailyRowsSinceMonth.map(x=>'<div style="padding:8px 2px;border-bottom:1px solid #e5e7eb"><b>'+safe(x.customer)+' · '+safe(x.label)+'</b><div>'+safe(jalaliDisplayDate(x.date))+' · '+money(x.amount)+'</div>'+(x.detail?'<small>'+safe(x.detail)+'</small>':'')+'</div>').join(""):"<small>له ۱ لیندۍ تر اوسه معامله نه ده ثبت شوې</small>";
   const monthlySales=(db.sales||[]).filter(x=>inCurrentSolarMonth(x.date));
   const salesByCustomer=new Map();
   monthlySales.forEach(x=>{
@@ -5087,7 +5092,7 @@ function renderCustomers(){
   document.getElementById("customerMonthlySalesReport").innerHTML=salesRows.length?salesRows.map(x=>
    '<div style="padding:9px 2px;border-bottom:1px solid #e5e7eb"><b>'+safe(x.name)+'</b><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;margin-top:5px"><span>ټول: '+money(x.total)+'</span><span>نغدي: '+money(x.cash)+'</span><span>پور: '+money(x.debt)+'</span></div></div>'
   ).join(""):"<small>په دې میاشت کې د مشتریانو خرڅلاو نشته</small>";
-  document.getElementById("customerMonthlyReport").innerHTML=customerReport(customerReceipts.filter(p=>inCurrentSolarMonth(p.date)),"په دې میاشت کې پیسې نه دي ترلاسه شوې");
+  document.getElementById("customerMonthlyReport").innerHTML=customerReport(customerReceipts.filter(p=>inCurrentSolarMonth(p.date)),"له ۱ لیندۍ تر اوسه پیسې نه دي ترلاسه شوې");
  const allCustomerIds=new Set(db.customers.map(x=>String(x.id)));
   const isCustomerSale=x=>(x.customerId!=null&&allCustomerIds.has(String(x.customerId)))||db.customers.some(y=>y.name===x.customer);
   const monthSalesAll=(db.sales||[]).filter(x=>inCurrentSolarMonth(x.date)&&isCustomerSale(x));
