@@ -5186,6 +5186,12 @@ function renderCustomerDetail(monthFilter="",archiveId="current",historyType="al
  const monthPayouts=visibleHistory.filter(x=>x.kind==="payout").map(x=>x.record);
  const monthSum=(arr,key)=>arr.reduce((n,x)=>n+Number(x[key]||0),0);
  const monthStats={sales:monthSum(monthSales,"total"),cash:monthSum(monthSales,"paid"),debt:monthSum(monthSales,"debt"),received:monthSum(monthReceipts,"amount"),payout:monthSum(monthPayouts,"amount"),profit:monthSum(monthSales,"profit")};
+ const lindiStart=jalaliToISO(1405,9,1)||"2026-11-22",lindiEnd=today();
+ const inLindi=p=>{const d=String(p.date||"").slice(0,10);return !!d&&d>=lindiStart&&d<=lindiEnd;};
+ const lindiReceipts=allReceipts.filter(inLindi).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const lindiPayouts=allPayouts.filter(inLindi).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const lindiReceived=sum(lindiReceipts,"amount"),lindiPaid=sum(lindiPayouts,"amount");
+ const lindiMoneyHistory=[...lindiReceipts.map(p=>({kind:"received",p})),...lindiPayouts.map(p=>({kind:"paid",p}))].sort((a,b)=>String(b.p.date).localeCompare(String(a.p.date)));
  const dateText=d=>d?jalaliDisplayDate(d):"نېټه نشته";
  document.getElementById("customerListTitle").textContent="د مشتری حساب";
  document.getElementById("customerListCount").textContent=c.name;
@@ -5226,6 +5232,15 @@ function renderCustomerDetail(monthFilter="",archiveId="current",historyType="al
    ${selectedArchive?'':`<button class="primary" style="width:100%" onclick="closeCustomerAccount('${c.id}')">حساب تصفیه کړه او نوی حساب پیل کړه</button>`}
    ${archives.length?'<div style="margin-top:10px"><b>پخواني حسابونه:</b> '+archives.map(a=>'<button type="button" class="gray" style="width:100%;margin-top:6px" onclick="renderCustomerDetail(\'\',\''+safe(a.id)+'\')">📁 راپور '+safe(a.closedAt?(customerHistoryMonthInfo(a.closedAt)?.label||jalaliDisplayDate(a.closedAt)):'نېټه نشته')+' — پیل پور '+money(a.openingDebt)+' — پای پور '+money(a.closingDebt)+'</button>').join('')+'</div>':''}
    ${selectedArchive?'<button type="button" class="gray" style="width:100%;margin-top:8px" onclick="renderCustomerDetail(\'\',\'current\')">اوسني حساب ته بېرته</button>':''}
+  </div>
+  <div class="customer-lindi-money-report" style="margin:12px 0;padding:13px;border:1px solid #d8c9f1;border-radius:15px;background:#f8f4ff">
+   <h4 style="margin:0 0 10px">📅 د لیندۍ له لومړۍ نېټې تر نن پورې د پیسو راپور</h4>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div style="padding:10px;border-radius:10px;background:#e8f7ed"><small>💵 مشتری ماته راکړې</small><b style="display:block;color:#168044">${money(lindiReceived)}</b><small>${lindiReceipts.length} معاملې</small></div>
+    <div style="padding:10px;border-radius:10px;background:#fff0e8"><small>💸 ما مشتری ته ورکړې</small><b style="display:block;color:#b45309">${money(lindiPaid)}</b><small>${lindiPayouts.length} معاملې</small></div>
+   </div>
+   <div style="margin-top:10px;font-weight:700">د پیسو معاملاتو تاریخچه (${lindiMoneyHistory.length})</div>
+   ${lindiMoneyHistory.map(x=>x.kind==="received"?'<div class="item" style="margin-top:6px"><b>💵 مشتری ماته پیسې راکړې</b><div>'+safe(dateText(x.p.date))+' · <strong>'+money(x.p.amount)+'</strong></div>'+(x.p.note?'<small>'+safe(x.p.note)+'</small>':'')+'</div>':'<div class="item" style="margin-top:6px"><b>💸 ما مشتری ته پیسې ورکړې</b><div>'+safe(dateText(x.p.date))+' · <strong>'+money(x.p.amount)+'</strong></div>'+(x.p.note?'<small>'+safe(x.p.note)+'</small>':'')+'</div>').join("")||'<small>د لیندۍ له لومړۍ نېټې تر اوسه د پیسو ورکړه یا ترلاسه کول نه دي ثبت شوي.</small>'}
   </div>
   <h3 class="customer-history-title">📚 د مشتری د معاملاتو تاریخچه</h3>
   <div class="customer-history-type-tabs" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0">
