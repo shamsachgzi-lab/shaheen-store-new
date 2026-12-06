@@ -4668,7 +4668,7 @@ function openPurchaseInvoiceEditor(encodedKey){
  if(!rows.length)return alert("د خرید رسید ونه موندل شو");
  purchaseInvoiceEditKey=key;
  const old=document.getElementById("purchaseInvoiceEditModal");if(old)old.remove();
- const first=rows[0],supplierId=first.supplierId||"",supplier=(db.suppliers||[]).find(x=>String(x.id)===String(supplierId));
+ const first=rows[0];let supplierId=String(first.supplierId||"");const supplier=(db.suppliers||[]).find(x=>String(x.id)===String(supplierId));
  const oldGoods=rows.reduce((n,x)=>n+Number(x.goodsTotal??((Number(x.qty)||0)*(Number(x.price)||0))),0);
  const oldExtra=rows.reduce((n,x)=>n+Number(x.expenseShare||0),0);
  let oldCompanyFreight=rows.reduce((n,x)=>n+Number(x.companyFreightShare||0),0);
@@ -4690,7 +4690,8 @@ function openPurchaseInvoiceEditor(encodedKey){
  const modal=document.createElement("div");modal.id="purchaseInvoiceEditModal";modal.style.cssText="position:fixed;inset:0;z-index:100001;background:#101827aa;overflow:auto;padding:10px";
  modal.innerHTML='<div style="max-width:680px;margin:8px auto;background:white;border-radius:16px;padding:15px;box-shadow:0 12px 40px #0004">'+
  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>🧾 د خرید بشپړ رسید اصلاح</h3><button type="button" onclick="document.getElementById(&quot;purchaseInvoiceEditModal&quot;).remove()">✕</button></div>'+
- '<p style="color:#64748b">رسید: <b>'+safe(first.invoice||first.receipt||key)+'</b> · شرکت: <b>'+safe(first.supplier||first.supplierName||supplier?.name||"نغدي پېرود")+'</b></p>'+
+ '<p style="color:#64748b">رسید: <b>'+safe(first.invoice||first.receipt||key)+'</b></p>'+
+ '<div style="margin:10px 0;padding:10px;background:#f3f6fb;border-radius:10px"><label for="purchaseEditSupplier" style="display:block;font-weight:700;margin-bottom:6px">🏢 د دې خرید صحیح شرکت وټاکه</label><select id="purchaseEditSupplier" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px"><option value="">نغدي پېرود / شرکت نشته</option>'+(db.suppliers||[]).map(x=>'<option value="'+safe(x.id)+'" '+(String(x.id)===String(supplierId)?'selected':'')+' >'+safe(x.name)+'</option>').join("")+'</select><small style="color:#64748b">که شرکت غلط ثبت شوی وي، دلته یې سم شرکت انتخاب کړه</small></div>'+
  '<div id="purchaseInvoiceEditLines">'+rows.map((x,i)=>purchaseInvoiceEditLineHtml(x,i)).join("")+'</div>'+
  '<button type="button" class="gray" style="width:100%;padding:11px;margin:5px 0" onclick="addPurchaseInvoiceEditLine()">＋ نوی جنس اضافه کړه</button>'+
  '<div class="purchase-pro-step"><b>د موټر او کاریګرو کرایه اصلاح کړه</b><small>دا اصلاح د جنسونو پخوانی مصرفي وېش نه بدلوي</small></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px"><div><label>🏢 د شرکت تر ګدامه کرایه</label><input id="purchaseEditCompanyFreight" type="number" min="0" step="any" value="'+oldCompanyFreight+'" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px"></div><div><label>🚛 د غټ موټر کرایه</label><input id="purchaseEditTruck" type="number" min="0" step="any" value="'+(oldTruck||legacyExtra)+'" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px"></div><div><label>👷 د کاریګرو مزدوري</label><input id="purchaseEditLabor" type="number" min="0" step="any" value="'+oldLabor+'" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px"></div><div><label>شرکت ته ورکړل شوې پیسې</label><input id="purchaseEditPaid" type="number" min="0" step="any" value="'+oldPaid+'" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px"></div><div><label>غټ موټر ته ورکړل شوې</label><input id="purchaseEditTruckPaid" type="number" min="0" step="any" value="'+oldTruckPaid+'" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px"></div><div><label>کاریګرو ته ورکړل شوې</label><input id="purchaseEditLaborPaid" type="number" min="0" step="any" value="'+oldLaborPaid+'" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px"></div></div>'+
@@ -4868,6 +4869,9 @@ document.getElementById("savePurchaseExpenseOnly").onclick=()=>{
   }
  };
  document.getElementById("savePurchaseInvoiceFull").onclick=()=>{
+  const selectedSupplierId=String(document.getElementById("purchaseEditSupplier")?.value||"");
+  const selectedSupplier=(db.suppliers||[]).find(x=>String(x.id)===selectedSupplierId)||null;
+  if(selectedSupplierId&&!selectedSupplier)return alert("ټاکل شوی شرکت ونه موندل شو؛ بیا یې انتخاب کړه");
   const newRows=[...modal.querySelectorAll("[data-purchase-edit-row]")].map(row=>{const productId=row.querySelector('[data-field="productId"]').value,p=db.products.find(z=>String(z.id)===String(productId));return {row,product:p,productId,qty:Number(row.querySelector('[data-field="qty"]').value),unit:(row.querySelector('[data-field="unit"]').value||"").trim(),price:Number(row.querySelector('[data-field="price"]').value),unitWeight:(Number(row.querySelector('[data-field="unitWeight"]').value)||unitWeightInKg(row.querySelector('[data-field="unit"]').value)||0)};});
   if(!newRows.length)return alert("په رسید کې لږ تر لږه یو جنس وساته");
   if(newRows.some(x=>!x.product||!Number.isFinite(x.qty)||x.qty<=0||!x.unit||!Number.isFinite(x.price)||x.price<0||!Number.isFinite(x.unitWeight)||x.unitWeight<=0))return alert("د هر جنس نوم، مقدار، واحد، نرخ او وزن سم ولیکه");
@@ -4876,9 +4880,10 @@ document.getElementById("savePurchaseExpenseOnly").onclick=()=>{
   const goods=newRows.reduce((n,x)=>n+x.qty*x.price,0),debt=Math.max(0,goods+companyFreight-paid);
   if(paid>goods+0.001)return alert("ورکړل شوې پیسې د جنسونو له ټول قیمت څخه زیاتې نه شي کېدای");
   const oldPaid=rows.reduce((n,x)=>n+Number(x.paid||0),0)||Number(linkedReceipt?.paid||0)||(key==="PUR-1795943541168"?92500:0),oldDebt=rows.reduce((n,x)=>n+Number(x.debt||0),0);
-  const receipt=linkedReceipt;
-  const supplierRec=supplierId?(db.suppliers||[]).find(x=>String(x.id)===String(supplierId)):null;
-  if(debt>0&&(!supplierRec||!receipt))return alert("د دې رسید د شرکت پور له اصلي حساب سره تړلی نه دی؛ د پور د خوندي سمون لپاره بدلون ونه شو");
+  let receipt=linkedReceipt;
+  const oldSupplierRec=supplierId?(db.suppliers||[]).find(x=>String(x.id)===String(supplierId)):null;
+  const supplierRec=selectedSupplier;
+  if(debt>0&&!supplierRec)return alert("د شرکت پور شته؛ د سم شرکت نوم باید وټاکې");
   // یوازې واقعي نغدي ورکړې صندوق بدلوي؛ د کرایو ټول لګښتونه بیا د صندوق وتلې پیسې نه دي.
   const oldCompanyCashPaid=first.paymentSource==="saraf"?0:oldPaid;
   const newCompanyCashPaid=first.paymentSource==="saraf"?0:paid;
@@ -4904,7 +4909,8 @@ document.getElementById("savePurchaseExpenseOnly").onclick=()=>{
     if(Number(p.qty)<old.qty-0.000001)return alert("د «"+p.name+"» اوسنی موجودي د دې رسید د پخواني مقدار څخه کمه ده؛ د مقدار کمول خوندي نه دي.");
    }
   }
-  const oldState={cash:Number(db.cash||0),supplierDebt:supplierRec?Number(supplierRec.debt||0):0,products:[...affected].map(id=>{const p=db.products.find(z=>String(z.id)===id);return {p,qty:p.qty,cost:p.cost};}),purchases:rows.map(x=>({...x})),receipt:receipt?{...receipt}:null};
+  const supplierSnapshots=[...new Set([oldSupplierRec,supplierRec].filter(Boolean))].map(x=>({supplier:x,debt:Number(x.debt||0)}));
+  const oldState={cash:Number(db.cash||0),supplierSnapshots,supplierReceipts:(db.supplierReceipts||[]).map(x=>({...x})),products:[...affected].map(id=>{const p=db.products.find(z=>String(z.id)===id);return {p,qty:p.qty,cost:p.cost};}),purchases:rows.map(x=>({...x})),receipt:receipt?{...receipt}:null};
   const lineRows=[];
   try{
    // د هر جنس پخوانی پېرود له موجودۍ وباسه، نوی مقدار او د مصارفو ونډه ورزیاته کړه.
@@ -4926,12 +4932,15 @@ document.getElementById("savePurchaseExpenseOnly").onclick=()=>{
    newRows.forEach((x,i)=>{const weight=x.weight,total=x.qty*x.price,share=totalWeight>0?extra*(weight/totalWeight):0,companyShare=totalWeight>0?companyFreight*(weight/totalWeight):0,truckShare=totalWeight>0?truck*(weight/totalWeight):0,laborShare=totalWeight>0?labor*(weight/totalWeight):0;const linePaid=i===newRows.length-1?remainingPaid:(goods>0?paid*(total/goods):0);remainingPaid-=linePaid;const lineDebt=total-linePaid;const p=x.product;const record={id:rows[i]?.id||uid(),invoice:key,productId:p.id,productName:p.name,qty:x.qty,unit:x.unit,stockQty:x.stockQty,unitFactor:x.factor,weightKg:weight,unitWeightKg:x.unitWeight,price:x.price+(x.qty>0?share/x.qty:0),total:total+share,goodsTotal:total,expenseShare:share,companyFreightShare:companyShare,transportExpenseShare:companyShare,truckFreightShare:truckShare,laborExpenseShare:laborShare,otherExpenseShare:truckShare+laborShare,paid:goods+companyFreight>0?paid*((total+companyShare)/(goods+companyFreight)):0,debt:goods+companyFreight>0?debt*((total+companyShare)/(goods+companyFreight)):0,supplier:first.supplier||supplierRec?.name||"نغدي پېرود",supplierId:supplierId||"",date:first.date||today(),itemsCount:newRows.length};lineRows.push(record);});
    db.purchases=db.purchases.filter(x=>!rows.includes(x)).concat(lineRows);
    db.cash=Number(db.cash||0)+cashDelta;
-   if(supplierRec){supplierRec.debt=Number(supplierRec.debt||0)+(debt-oldInvoiceDebt);receipt.total=goods+companyFreight;receipt.paid=paid;receipt.amount=debt;receipt.note="د پېرود ګډ رسید "+key+" · جنسونه: "+lineRows.map(x=>x.productName).join("، ")+" · د شرکت تر ګدامه کرایه "+money(companyFreight)+" · غټ موټر "+money(truck)+" · کاریګر "+money(labor);receipt.newDebt=supplierRec.debt;}
+   const supplierChanged=String(oldSupplierRec?.id||"")!==String(supplierRec?.id||"");
+   if(supplierChanged&&oldSupplierRec&&oldInvoiceDebt>0){const before=Number(oldSupplierRec.debt||0);oldSupplierRec.debt=Math.max(0,before-oldInvoiceDebt);if(!Array.isArray(db.supplierReceipts))db.supplierReceipts=[];db.supplierReceipts.push({id:uid(),supplierId:oldSupplierRec.id,supplierName:oldSupplierRec.name,kind:"adjustment",amount:oldInvoiceDebt,delta:-oldInvoiceDebt,date:first.date||today(),note:"د خرید رسید "+key+" بل شرکت ته انتقال شو؛ د پخواني شرکت پور ترې کم شو",previousDebt:before,newDebt:oldSupplierRec.debt,purchaseId:key,createdAt:Date.now()});}
+   if(supplierRec){const before=Number(supplierRec.debt||0);supplierRec.debt=supplierChanged?before+debt:before+(debt-oldInvoiceDebt);if(!receipt){if(!Array.isArray(db.supplierReceipts))db.supplierReceipts=[];receipt={id:uid(),kind:"purchase",purchaseId:key,date:first.date||today(),createdAt:Date.now()};db.supplierReceipts.push(receipt);}receipt.supplierId=supplierRec.id;receipt.supplierName=supplierRec.name;receipt.kind="purchase";receipt.purchaseId=key;receipt.total=goods+companyFreight;receipt.paid=paid;receipt.amount=debt;receipt.note="د پېرود ګډ رسید "+key+" · جنسونه: "+lineRows.map(x=>x.productName).join("، ")+" · د شرکت تر ګدامه کرایه "+money(companyFreight)+" · غټ موټر "+money(truck)+" · کاریګر "+money(labor);receipt.previousDebt=supplierChanged?before:Number(receipt.previousDebt??before);receipt.newDebt=supplierRec.debt;}
+   supplierId=String(supplierRec?.id||"");
    if(!Array.isArray(db.purchaseExpenseDebts))db.purchaseExpenseDebts=[];db.purchaseExpenseDebts=db.purchaseExpenseDebts.filter(x=>String(x.invoice)!==key);if(truck>0)db.purchaseExpenseDebts.push({id:uid(),invoice:key,type:"truck",amount:truck,paid:truckPaid,debt:truck-truckPaid,date:first.date||today(),note:"د غټ موټر کرایه"});if(labor>0)db.purchaseExpenseDebts.push({id:uid(),invoice:key,type:"labor",amount:labor,paid:laborPaid,debt:labor-laborPaid,date:first.date||today(),note:"د کاریګرو مزدوري"});
    saveDB();
    modal.remove();renderPurchases();refreshAll();alert("د خرید رسید اصلاح او خوندي شو. موجودي، صندوق او د شرکت پور هم ورسره نوي شول.");
   }catch(e){
-   db.cash=oldState.cash;if(supplierRec)supplierRec.debt=oldState.supplierDebt;
+   db.cash=oldState.cash;oldState.supplierSnapshots.forEach(x=>x.supplier.debt=x.debt);db.supplierReceipts=oldState.supplierReceipts;
    oldState.products.forEach(x=>{x.p.qty=x.qty;x.p.cost=x.cost;});
    db.purchases=db.purchases.filter(x=>!lineRows.includes(x));rows.forEach((x,i)=>Object.assign(x,oldState.purchases[i]));db.purchases.push(...rows);
    if(receipt&&oldState.receipt)Object.assign(receipt,oldState.receipt);
