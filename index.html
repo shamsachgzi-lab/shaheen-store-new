@@ -4313,13 +4313,13 @@ function saveInvoiceEdit(){
  if(customerName){customer=db.customers.find(c=>String(c.name).toLowerCase()===customerName.toLowerCase());if(!customer)customer={id:uid(),name:customerName,phone:"",debt:0,type:"active",created:today()};}
  if(total-paid>0&&!customer)return alert("که رسید پور ولري، د مشتری نوم حتمي دی.");
  const newDebt=total-paid;
- if(oldCustomer)oldCustomer.debt=Math.max(0,Number(oldCustomer.debt||0)-oldDebt);
+ if(oldCustomer)oldCustomer.debt=Number(oldCustomer.debt||0)-oldDebt;
  if(customer&&!db.customers.some(c=>c.id===customer.id))db.customers.push(customer);
  if(customer)customer.debt=Number(customer.debt||0)+newDebt;
  // پخوانۍ موجودي بېرته ورزیاته کړه، بیا نوی رسید ترې منفي کړه
  oldRows.forEach(x=>{const p=db.products.find(z=>String(z.id)===String(x.productId));if(p)p.qty=Number(p.qty||0)+Number(x.stockQty??(Number(x.qty||0)*Number(x.unitFactor||1)));});
  const required={};invoiceEditRows.forEach(x=>{const p=db.products.find(z=>String(z.id)===String(x.productId));const factor=saleFactorForUnit(p,x.unit);x.unitFactor=factor;x.stockQty=Number(x.qty)*factor;required[x.productId]=(required[x.productId]||0)+x.stockQty;});
- for(const [id,qty] of Object.entries(required)){const p=db.products.find(z=>String(z.id)===String(id));if(!p||Number(p.qty)<qty){oldRows.forEach(x=>{const p0=db.products.find(z=>String(z.id)===String(x.productId));if(p0)p0.qty=Number(p0.qty||0)-Number(x.stockQty??(Number(x.qty||0)*Number(x.unitFactor||1)));});if(oldCustomer)oldCustomer.debt=Number(oldCustomer.debt||0)+oldDebt;if(customer)customer.debt=Math.max(0,Number(customer.debt||0)-newDebt);return alert("د "+(p?.name||"جنس")+" موجودي د دې اصلاح لپاره بسنه نه کوي.");}}
+ for(const [id,qty] of Object.entries(required)){const p=db.products.find(z=>String(z.id)===String(id));if(!p||Number(p.qty)<qty){oldRows.forEach(x=>{const p0=db.products.find(z=>String(z.id)===String(x.productId));if(p0)p0.qty=Number(p0.qty||0)-Number(x.stockQty??(Number(x.qty||0)*Number(x.unitFactor||1)));});if(oldCustomer)oldCustomer.debt=Number(oldCustomer.debt||0)+oldDebt;if(customer)customer.debt=Number(customer.debt||0)-newDebt;return alert("د "+(p?.name||"جنس")+" موجودي د دې اصلاح لپاره بسنه نه کوي.");}}
  Object.entries(required).forEach(([id,qty])=>{const p=db.products.find(z=>String(z.id)===String(id));p.qty=Number(p.qty)-qty;});
  db.cash=Number(db.cash||0)-oldPaid+paid;
  const date=document.getElementById("editInvoiceDate")?.value||oldRows[0].date;
@@ -4347,7 +4347,7 @@ function deleteInvoiceCompletely(){
  if(!confirm('ایا رسید #'+invoiceEditId+' مکمل حذف کړې؟\n\n• ټول '+rows.length+' د جنسونو ریکارډونه به حذف شي\n• '+names+' به بېرته موجودۍ ته اضافه شي\n• نغدي '+money(paid)+' به له صندوقه منفي شي\n• د مشتری پور '+money(debt)+' به کم شي\n\nدا کار بېرته نه راګرځي؛ تر مخه Backup واخله.'))return;
  rows.forEach(x=>{const p=db.products.find(z=>String(z.id)===String(x.productId));if(p)p.qty=Number(p.qty||0)+Number(x.stockQty??(Number(x.qty||0)*Number(x.unitFactor||1)));});
  db.cash=Number(db.cash||0)-paid;
- if(customer)customer.debt=Math.max(0,Number(customer.debt||0)-debt);
+ if(customer)customer.debt=Number(customer.debt||0)-debt;
  db.sales=db.sales.filter(x=>(x.invoice||x.id)!==invoiceEditId);
  saveDB();closeInvoiceEdit();refreshAll();if(currentCustomerId)renderCustomerDetail();
  alert('رسید حذف شو؛ د جنسونو موجودي بېرته زیاته شوه او حسابونه تازه شول.');
@@ -5339,7 +5339,7 @@ function deleteCustomerPayout(id){
  db.cash=Number(db.cash||0)+Number(p.amount||0);
  if(p.debtAdded===true){
   const c=db.customers.find(x=>x.id===p.personId)||db.customers.find(x=>x.name===p.personName);
-  if(c)c.debt=Math.max(0,Number(c.debt||0)-Number(p.amount||0));
+  if(c)c.debt=Number(c.debt||0)-Number(p.amount||0);
  }
  db.payments=db.payments.filter(x=>x.id!==id);
  saveDB();refreshAll();renderCustomerDetail();
