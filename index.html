@@ -3097,6 +3097,73 @@ function closeProductFormPage(){show("products");}
 @media(max-width:360px){#sales .sale-money-row{grid-template-columns:1fr!important}#sales .sale-line-fields{gap:6px!important}}
 </style>
 
+
+<style id="shaheen-sales-complete-redesign-v2">
+/* د خرڅلاو بشپړ نوی بصري ډیزاین؛ حسابي منطق او د ثبت کړنې نه بدلوي */
+#sales.sale-overlay{background:#edf2f8!important;color:#172b45!important}
+#sales>.sale-page,#sales>.panel.sale-page{background:#f4f7fb!important;border:0!important;border-radius:22px!important;box-shadow:none!important;padding:12px 11px 24px!important}
+#sales .sale-blue-header{min-height:104px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:17px!important;margin:0 0 13px!important;border-radius:19px!important;background:linear-gradient(125deg,#102b55 0%,#14558a 58%,#078b91 100%)!important;box-shadow:0 9px 22px rgba(12,55,91,.18)!important}
+#sales .sale-blue-header small{font-size:11px!important;letter-spacing:1.1px!important;font-weight:800!important;color:#b9e5f2!important}
+#sales .sale-blue-header h3{font-size:24px!important;font-weight:900!important;margin:5px 0 0!important;color:#fff!important}
+#sales .sale-modal-close{width:44px!important;height:44px!important;flex:0 0 44px!important;border-radius:13px!important;background:#ffffff20!important;color:#fff!important;border:1px solid #ffffff55!important;font-size:22px!important}
+#sales .sale-invoice-details{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;gap:11px!important;padding:13px!important;margin:0 0 12px!important;background:#fff!important;border:1px solid #dce6f0!important;border-radius:17px!important;box-shadow:0 4px 14px rgba(24,52,83,.055)!important}
+#sales .sale-invoice-details>div{min-width:0!important}
+#sales .sale-invoice-details label,#sales .sale-product-search label,#sales .sale-money-row label{display:block!important;color:#49617c!important;font-size:13px!important;font-weight:800!important;line-height:1.6!important;margin:0 2px 6px!important}
+#sales #saleCustomer,#sales .sale-invoice-details select{width:100%!important;min-width:0!important;height:47px!important;min-height:47px!important;padding:9px 11px!important;margin:0!important;border:1px solid #d5e0ec!important;border-radius:12px!important;background:#f9fbfe!important;color:#203a57!important;font-size:14px!important;box-shadow:inset 0 1px 2px #1a36500a!important}
+#sales .sale-date-row{min-width:0!important}
+#sales .sale-date-row .sale-simple-grid{display:grid!important;grid-template-columns:.8fr 1.2fr 1fr!important;gap:5px!important}
+#sales .sale-date-row select{padding:7px 4px!important;font-size:13px!important}
+#sales .sale-product-search{background:#fff!important;border:1px solid #dce6f0!important;border-radius:17px!important;padding:13px!important;margin:0 0 12px!important;box-shadow:0 4px 14px rgba(24,52,83,.05)!important}
+#sales #saleProductSearch{width:100%!important;height:50px!important;min-height:50px!important;max-height:50px!important;margin:0!important;padding:9px 13px!important;border:2px solid #2679c5!important;border-radius:13px!important;background:#f8fbff!important;color:#183652!important;font-size:16px!important;font-weight:600!important;box-shadow:0 0 0 4px #2679c510!important}
+#sales #saleSearchResults{margin-top:8px!important;border:1px solid #d7e2ee!important;border-radius:13px!important;overflow:auto!important;background:#fff!important;box-shadow:0 8px 20px #17365316!important}
+#sales .sale-search-result{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;padding:12px!important;background:#fff!important;color:#203a57!important;border-bottom:1px solid #edf1f6!important;text-align:right!important}
+#sales .sale-search-result span{font-size:12px!important;color:#647b92!important}
+#sales #saleCartList,.sale-cart-panel{background:#eaf0f7!important;border:1px solid #d8e2ed!important;border-radius:17px!important;padding:11px!important;margin:0 0 12px!important;color:#62758b!important}
+#sales .sale-cart-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 9px!important}
+#sales .sale-cart-title b,#sales .sale-cart-title strong{color:#1b3b5d!important;font-size:15px!important}
+#sales .sale-line-card{background:#fff!important;border:1px solid #dce5ef!important;border-radius:14px!important;padding:11px!important;margin:8px 0!important;box-shadow:0 3px 10px #1a38500b!important}
+#sales .sale-line-head{color:#1b3b5d!important;font-size:14px!important;font-weight:800!important}
+#sales .sale-line-fields{gap:7px!important}
+#sales .sale-line-fields label{font-size:11px!important;color:#62758b!important}
+#sales .sale-line-fields input,#sales .sale-line-fields select{min-width:0!important;width:100%!important;height:42px!important;min-height:42px!important;padding:7px 6px!important;border:1px solid #d6e1ed!important;border-radius:10px!important;background:#f9fbfd!important;font-size:13px!important}
+#sales .sale-line-total{border-top:1px solid #e8eef4!important;padding-top:9px!important;color:#506780!important}
+#sales .sale-line-total b{color:#126c9a!important;font-size:16px!important}
+#sales .sale-remove{background:#fff0f0!important;color:#c13c49!important;border:1px solid #f3c7cb!important;border-radius:9px!important}
+#sales .sale-money-row{gap:9px!important;margin:0 0 12px!important;align-items:stretch!important}
+#sales .sale-money-row>.sale-simple{min-width:0!important;background:#fff!important;border:1px solid #dce6f0!important;border-radius:15px!important;padding:11px!important;box-shadow:0 3px 10px #1a385008!important}
+#sales .sale-money-row input{height:46px!important;min-height:46px!important;width:100%!important;padding:8px 10px!important;border:1px solid #d6e1ed!important;border-radius:11px!important;background:#f8fbfe!important;font-size:17px!important;font-weight:800!important;color:#1b3856!important}
+#sales .sale-actions{gap:7px!important;margin:8px 0 0!important}
+#sales .sale-actions button{min-height:40px!important;border-radius:10px!important;font-size:12px!important;font-weight:800!important}
+#sales .sale-cash-btn{background:#e3f7ed!important;color:#08794d!important;border:1px solid #9bdcba!important}
+#sales .sale-debt-btn{background:#fff0e9!important;color:#b64b32!important;border:1px solid #f1c0ad!important}
+#sales .sale-summary{background:#fff!important;border:1px solid #dce6f0!important;border-radius:17px!important;padding:12px!important;margin:0 0 12px!important;box-shadow:0 4px 14px #1836530a!important}
+#sales .sale-summary>div{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:9px!important;padding:9px 4px!important;border-bottom:1px solid #edf1f5!important;color:#526a83!important;font-size:13px!important;line-height:1.5!important}
+#sales .sale-summary>div strong{font-size:13px!important;color:#203b57!important;white-space:nowrap!important}
+#sales .sale-summary .sale-total{margin:7px 0!important;padding:14px 11px!important;border:0!important;border-radius:13px!important;background:linear-gradient(110deg,#12375d,#087e91)!important;color:#fff!important;font-size:16px!important;font-weight:900!important}
+#sales .sale-summary .sale-total strong{color:#fff!important;font-size:21px!important}
+#sales .sale-summary .sale-cash-line{background:#effaf4!important;border-radius:10px!important;margin:5px 0!important;border:0!important}
+#sales .sale-summary .sale-cash-line strong{color:#08794d!important}
+#sales .sale-summary .sale-debt-line{background:#fff4f2!important;border-radius:10px!important;margin:5px 0!important;border:0!important}
+#sales .sale-summary .sale-debt-line strong{color:#bd453d!important}
+#sales .sale-summary .sale-balance-equation{background:#f2f6fb!important;border-radius:10px!important;margin:5px 0!important}
+#sales .sale-save-button{width:100%!important;min-height:56px!important;padding:14px!important;margin:2px 0 13px!important;border:0!important;border-radius:15px!important;background:linear-gradient(110deg,#07865e,#13a879)!important;color:#fff!important;font-size:18px!important;font-weight:900!important;box-shadow:0 7px 18px #07865e30!important}
+@media(max-width:520px){
+ #sales>.sale-page,#sales>.panel.sale-page{padding:10px 9px 22px!important}
+ #sales .sale-blue-header{min-height:94px!important;padding:14px!important;border-radius:16px!important}
+ #sales .sale-blue-header h3{font-size:22px!important}
+ #sales .sale-invoice-details{grid-template-columns:1fr!important;gap:8px!important;padding:11px!important}
+ #sales .sale-date-row .sale-simple-grid{grid-template-columns:.8fr 1.2fr 1fr!important}
+ #sales .sale-product-search{padding:10px!important}
+ #sales .sale-money-row{grid-template-columns:1fr 1fr!important;gap:7px!important}
+ #sales .sale-line-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #sales .sale-line-fields input,#sales .sale-line-fields select{font-size:12px!important}
+ #sales .sale-summary>div{padding:8px 3px!important;font-size:11px!important}
+ #sales .sale-summary>div strong{font-size:12px!important}
+ #sales .sale-summary .sale-total strong{font-size:20px!important}
+}
+@media(max-width:360px){#sales .sale-money-row{grid-template-columns:1fr!important}}
+</style>
+
 </head>
 <body>
 <header class="brand-header">
