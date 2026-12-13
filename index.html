@@ -4674,7 +4674,25 @@ function updatePurchaseUnitOptions(){
  const choices=getProductUnitChoices(p),old=unit.value;
  unit.innerHTML=choices.map(x=>`<option value="${safe(x.name)}">${safe(unitLabel(x.name))}</option>`).join("");
  unit.value=choices.some(x=>x.name===old)?old:(p.tradeUnit||p.unit);
- updatePurchasePriceForUnit();renderPurchaseSelectedProduct();
+ updatePurchasePriceForUnit();fillPurchaseUnitWeight();renderPurchaseSelectedProduct();
+}
+function fillPurchaseUnitWeight(){
+ const input=document.getElementById("buyWeightKg");
+ const p=db.products.find(x=>String(x.id)===String(value("buyProduct")));
+ if(!input||!p)return;
+ const selectedUnit=value("buyUnit")||(p.tradeUnit||p.unit||"");
+ const records=(db.purchases||[]).filter(x=>String(x.productId)===String(p.id)&&Number(x.qty)>0&&Number(x.weightKg)>0);
+ const last=records.length?records[records.length-1]:null;
+ if(last){
+  const oldUnitWeight=Number(last.weightKg)/Number(last.qty);
+  const oldFactor=Number(last.unitFactor)||saleFactorForUnit(p,last.unit||p.unit);
+  const newFactor=saleFactorForUnit(p,selectedUnit);
+  const computed=oldUnitWeight*(newFactor/(oldFactor||1));
+  if(Number.isFinite(computed)&&computed>0)input.value=String(Number(computed.toFixed(6)));
+  return;
+ }
+ const saved=Number(p.unitWeightKg||p.weightKgPerUnit||p.weightPerUnitKg||0);
+ if(saved>0)input.value=String(saved);
 }
 function updatePurchasePriceForUnit(){
  const p=db.products.find(x=>String(x.id)===String(value("buyProduct")));if(!p)return;
@@ -4684,7 +4702,7 @@ function updatePurchasePriceForUnit(){
 let purchaseCart=[];
 document.getElementById("buyProductSearch").addEventListener("input",filterPurchaseProducts);
 document.getElementById("buyProduct").addEventListener("change",updatePurchaseUnitOptions);
-document.getElementById("buyUnit").addEventListener("change",updatePurchasePriceForUnit);
+document.getElementById("buyUnit").addEventListener("change",()=>{updatePurchasePriceForUnit();fillPurchaseUnitWeight();});
 document.getElementById("buyDate").value=today();
 ["buyPaid","buyTransportExpense","buyTruckExpense","buyLaborExpense","buyTruckPaid","buyLaborPaid"].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener("input",renderPurchaseCart);});
 function updatePurchasePaymentHint(){
