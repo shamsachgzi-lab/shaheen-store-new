@@ -3737,6 +3737,18 @@ async function runDeepStorageDiagnostic(){
   if("caches" in window){
    const cacheNames=await caches.keys();
    report.push("\\nOffline Cache نومونه: "+(cacheNames.join(", ")||"هیڅ"));
+   for(const cacheName of cacheNames){
+    try{
+     const cache=await caches.open(cacheName);
+     const requests=await cache.keys();
+     report.push("\\nCache "+cacheName+"؛ ثبت شوې غوښتنې: "+requests.length);
+     for(const request of requests){
+      const response=await cache.match(request);
+      const type=response?.headers?.get("content-type")||"نامعلوم";
+      report.push(" • "+request.url+" ["+type+"]");
+     }
+    }catch(e){report.push(" • "+cacheName+"؛ د لوستلو تېروتنه: "+String(e.message||e));}
+   }
   }else report.push("\\nOffline Cache API نشته.");
  }catch(e){report.push("\\nCache لوستل ونه شول: "+String(e.message||e));}
  try{
