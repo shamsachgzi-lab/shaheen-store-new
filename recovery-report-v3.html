@@ -1,71 +1,16 @@
 <!doctype html>
-<html lang="ps" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>د شاهین فروشگاه — خوندي تشخیص راپور</title>
-<style>
-*{box-sizing:border-box}body{margin:0;padding:14px;background:#f1f5fa;color:#17243a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.8}.wrap{max-width:780px;margin:12px auto;background:#fff;border:1px solid #dce4ef;border-radius:16px;padding:17px}h1{font-size:20px;color:#12345a;margin:4px 0 12px}.safe{background:#eaf7ef;border:1px solid #b9dfc6;padding:11px;border-radius:10px}.warn{background:#fff7e6;border:1px solid #f1d79b;padding:11px;border-radius:10px}button{border:0;border-radius:10px;padding:12px 14px;background:#1455a0;color:#fff;font-size:15px;font-weight:700;margin:8px 0;cursor:pointer;width:100%}.secondary{background:#087b62}.status{padding:10px 0;color:#52647a;font-size:13px}.card{border:1px solid #dce4ef;border-radius:11px;padding:12px;margin:12px 0}.line{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #edf0f5;padding:6px 0}.line:last-child{border:0}.num{direction:ltr;text-align:left;font-weight:700;overflow-wrap:anywhere}.muted{color:#64748b;font-size:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;background:#f7f9fc;padding:12px;border-radius:8px;font-size:12px;user-select:text}
-</style></head>
-<body><main class="wrap">
-<h1>د شاهین فروشگاه — د معلوماتو خوندي جوړښت راپور</h1>
-<p class="safe"><b>یوازې لوستل:</b> دا پاڼه د همدې Safari ذخیره لولي. هېڅ معلومات نه بدلوي، نه یې پاکوي او نه یې سرور ته لېږي.</p>
-<p class="warn"><b>مهم:</b> اپ مه حذفوه، د Safari ویب‌سایټ ډاټا مه پاکوه او د معلوماتو د بېرته لیکلو هڅه مه کوه.</p>
-<button id="run">خوندي تشخیص پیل کړه</button>
-<button id="copy" class="secondary" disabled>لنډ راپور کاپي کړه</button>
-<div id="status" class="status">تر اوسه راپور نه دی جوړ شوی.</div><div id="out"></div>
-<p class="muted">راپور یوازې د جدولونو مسیرونه، شمېر او د فیلډونو نومونه ښيي؛ د مشتریانو نومونه او ټیلیفونونه نه ښيي.</p>
-</main>
+<html lang="ps" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>شاهین فروشگاه — د میاشتنیو حسابونو خوندي راپور</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:14px;background:#f1f5fa;color:#17243a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.8}.wrap{max-width:780px;margin:12px auto;background:#fff;border:1px solid #dce4ef;border-radius:16px;padding:17px}h1{font-size:20px;color:#12345a}.safe{background:#eaf7ef;border:1px solid #b9dfc6;padding:11px;border-radius:10px}.warn{background:#fff7e6;border:1px solid #f1d79b;padding:11px;border-radius:10px}button{border:0;border-radius:10px;padding:12px;background:#1455a0;color:white;font-size:15px;font-weight:700;margin:8px 0;width:100%}.secondary{background:#087b62}.card{border:1px solid #dce4ef;border-radius:11px;padding:12px;margin:12px 0}.line{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #edf0f5;padding:6px 0}.num{direction:ltr;text-align:left;font-weight:700;overflow-wrap:anywhere}.status{padding:10px 0;color:#52647a;font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;background:#f7f9fc;padding:12px;border-radius:8px;font-size:12px}</style></head>
+<body><main class="wrap"><h1>شاهین فروشگاه — د میاشتنیو حسابونو خوندي راپور</h1>
+<p class="safe"><b>یوازې لوستل:</b> دا پاڼه د اپ ذخیره لولي. هېڅ معلومات نه بدلوي، نه یې پاکوي او نه یې لېږي.</p>
+<p class="warn"><b>مهم:</b> اپ مه حذفوه او د Safari ویب‌سایټ ډاټا مه پاکوه. دا راپور د پېرود او میاشتنیو مجموعو د پلټنې لپاره دی.</p>
+<button id="run">د میاشتنیو حسابونو راپور جوړ کړه</button><button id="copy" class="secondary" disabled>لنډ راپور کاپي کړه</button><div id="status" class="status">تر اوسه راپور نه دی جوړ شوی.</div><div id="out"></div></main>
 <script>
 (function(){
-"use strict";
-const $=id=>document.getElementById(id);let reportText="";
-function decodeStoredDB(stored){
- if(!stored||!stored.startsWith("SSZ1"))return stored;
- const codes=[];for(let i=4;i+1<stored.length;i+=2)codes.push(stored.charCodeAt(i)*65536+stored.charCodeAt(i+1));
- if(!codes.length)return "";
- const dict=new Array(65536);for(let i=0;i<65536;i++)dict[i]=String.fromCharCode(i);
- let next=65536,w=dict[codes[0]],result=w;
- for(let i=1;i<codes.length;i++){const code=codes[i],entry=code<next?dict[code]:(code===next?w+w.charAt(0):null);if(entry===null||entry===undefined)throw Error("د کوډ شوو معلوماتو خلاصول ناکام شول");result+=entry;dict[next++]=w+entry.charAt(0);w=entry;}
- return result;
-}
-const targets=new Set(["products","customers","sales","purchases","expenses","payments","suppliers","customerpayments","sarafaccounts","saraftransactions","deletedsales","stockadjustments","archives","purchaseexpensedebts"]);
-function keys(x){try{return Object.keys(x).slice(0,100)}catch(e){return []}}
-function scan(root){
- const arrays=[],seen=new WeakSet();let visited=0;
- function walk(x,path,depth){
-  if(!x||typeof x!=="object"||seen.has(x)||depth>14||visited>30000)return;
-  seen.add(x);visited++;
-  if(Array.isArray(x)){
-   const sample=x.find(z=>z&&typeof z==="object"&&!Array.isArray(z));
-   arrays.push({path:path||"(root array)",count:x.length,table:targets.has(path.split(".").pop().toLowerCase()),fields:sample?keys(sample):[]});
-   x.slice(0,3).forEach((v,i)=>{if(v&&typeof v==="object")walk(v,path+"["+i+"]",depth+1)});
-   return;
-  }
-  for(const k of keys(x)){const v=x[k],p=path?path+"."+k:k;if(v&&typeof v==="object")walk(v,p,depth+1);}
- }
- walk(root,"",0);return {arrays,visited,rootKeys:keys(root)};
-}
-function addLine(parent,label,value){const d=document.createElement("div");d.className="line";const a=document.createElement("span"),b=document.createElement("span");a.textContent=label;b.className="num";b.textContent=String(value);d.append(a,b);parent.appendChild(d);}
-function run(){
- const out=$("out"),status=$("status");out.replaceChildren();$("copy").disabled=true;reportText="";
- try{
-  const key="SHAHEEN_STORE_NEW_V1";let stored=localStorage.getItem(key),used=key;
-  if(stored===null){stored=localStorage.getItem("SHAHEEN_DUKAN_PRO_V2");used="SHAHEEN_DUKAN_PRO_V2";}
-  if(stored===null)throw Error("په همدې Safari او ادرس کې د اپ ذخیره ونه موندل شوه. اپ مه پاکوه.");
-  const raw=decodeStoredDB(stored),db=JSON.parse(raw),s=scan(db);
-  const card=document.createElement("section");card.className="card";
-  const h=document.createElement("h3");h.textContent="د ذخیرې عمومي جوړښت";card.appendChild(h);
-  addLine(card,"د ذخیرې کیلي",used);addLine(card,"اصلي متن اوږدوالی",raw.length+" توري");addLine(card,"کوډ شوې ذخیره",stored.startsWith("SSZ1")?"هو":"نه");addLine(card,"د اصلي پوړ ډول",Array.isArray(db)?"Array":typeof db);addLine(card,"د اصلي پوړ فیلډونه",s.rootKeys.join(", ")||"نه شته");addLine(card,"کتل شوي څیزونه",s.visited);out.appendChild(card);
-  const title=document.createElement("h3");title.textContent="موندل شوي جدولونه او مسیرونه";out.appendChild(title);
-  const ordered=s.arrays.sort((a,b)=>(Number(b.table)-Number(a.table))||a.path.localeCompare(b.path));
-  ordered.forEach(a=>{const c=document.createElement("section");c.className="card";const b=document.createElement("b");b.textContent=(a.table?"احتمالي حسابي جدول: ":"نور جدول: ")+a.path;c.appendChild(b);addLine(c,"د ریکارډونو شمېر",a.count);const p=document.createElement("div");p.className="muted";p.textContent="د نمونې فیلډونه: "+(a.fields.join(", ")||"تش یا ساده ارزښتونه");c.appendChild(p);out.appendChild(c);});
-  const report={format:"shaheen-store-structure-diagnostic-v2",createdAt:new Date().toISOString(),storageKey:used,rawLength:raw.length,compressed:stored.startsWith("SSZ1"),rootType:Array.isArray(db)?"array":typeof db,rootKeys:s.rootKeys,visitedObjects:s.visited,arrays:ordered.map(a=>({path:a.path,count:a.count,targetTable:a.table,fieldNames:a.fields}))};
-  reportText=JSON.stringify(report,null,2);const pre=document.createElement("pre");pre.textContent=reportText;out.appendChild(pre);
-  status.textContent="تشخیص بشپړ شو. اصلي ذخیره یوازې ولوستل شوه؛ هېڅ معلومات نه دي بدل شوي.";$("copy").disabled=false;
- }catch(e){status.textContent="تشخیص ناکام شو: "+(e&&e.message?e.message:String(e))+". هېڅ معلومات نه دي بدل شوي.";}
-}
-$("run").addEventListener("click",run);
-$("copy").addEventListener("click",async()=>{if(!reportText)return;try{await navigator.clipboard.writeText(reportText);$("status").textContent="لنډ راپور کاپي شو؛ دلته یې راولېږه.";}catch(e){const t=document.createElement("textarea");t.value=reportText;document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();$("status").textContent=ok?"لنډ راپور کاپي شو؛ دلته یې راولېږه.":"راپور لاندې ښکاري؛ پرې اوږد فشار وکړه او Copy وټاکه."; }});
-})();
+"use strict";const $=id=>document.getElementById(id);let reportText="";
+function decode(s){if(!s||!s.startsWith("SSZ1"))return s;const c=[];for(let i=4;i+1<s.length;i+=2)c.push(s.charCodeAt(i)*65536+s.charCodeAt(i+1));if(!c.length)return "";const d=new Array(65536);for(let i=0;i<65536;i++)d[i]=String.fromCharCode(i);let n=65536,w=d[c[0]],o=w;for(let i=1;i<c.length;i++){const q=c[i],e=q<n?d[q]:q===n?w+w.charAt(0):null;if(e==null)throw Error("د ذخیرې کوډ خلاصول ناکام شول");o+=e;d[n++]=w+e.charAt(0);w=e;}return o;}
+function add(p,k,v){const x=document.createElement("div");x.className="line";const a=document.createElement("span"),b=document.createElement("span");a.textContent=k;b.className="num";b.textContent=v==null||v===""?"—":typeof v==="number"?v.toLocaleString("en-US",{maximumFractionDigits:3}):String(v);x.append(a,b);p.appendChild(x);}
+const fields=["id","label","start","end","closedAt","sales","purchases","expenses","gross","net","salesCount","purchasesCount","expensesCount","openingValue","stockValue","valueCarried","customerDebt","supplierDebt"];
+function run(){const out=$("out");out.replaceChildren();$("copy").disabled=true;reportText="";try{let s=localStorage.getItem("SHAHEEN_STORE_NEW_V1"),key="SHAHEEN_STORE_NEW_V1";if(s===null){s=localStorage.getItem("SHAHEEN_DUKAN_PRO_V2");key="SHAHEEN_DUKAN_PRO_V2";}if(s===null)throw Error("په همدې Safari کې ذخیره ونه موندل شوه.");const raw=decode(s),db=JSON.parse(raw),months=Array.isArray(db.months)?db.months:[];const result={format:"shaheen-monthly-safe-report-v1",storageKey:key,rawLength:raw.length,months:months.map(m=>{const x={};fields.forEach(k=>{if(m&&Object.prototype.hasOwnProperty.call(m,k)&&(typeof m[k]!=="object"||m[k]===null))x[k]=m[k];});x.stockRows=Array.isArray(m&&m.stock)?m.stock.length:null;return x;}),purchasesArrayCount:Array.isArray(db.purchases)?db.purchases.length:null,salesCount:Array.isArray(db.sales)?db.sales.length:null,expensesCount:Array.isArray(db.expenses)?db.expenses.length:null,cash:typeof db.cash==="number"?db.cash:null,capital:db.capital&&typeof db.capital==="object"?Object.fromEntries(Object.entries(db.capital).filter(([k,v])=>typeof v!=="object"&&(typeof v==="number"||typeof v==="string"||typeof v==="boolean"))):db.capital??null,period:db.period&&typeof db.period==="object"?Object.fromEntries(Object.entries(db.period).filter(([k,v])=>typeof v!=="object")):db.period??null};const h=document.createElement("h3");h.textContent="د هرې میاشتې خوندي شمېرې";out.appendChild(h);months.forEach((m,i)=>{const c=document.createElement("section");c.className="card";const t=document.createElement("b");t.textContent="میاشت "+(i+1);c.appendChild(t);fields.forEach(k=>{if(m&&Object.prototype.hasOwnProperty.call(m,k)&&(typeof m[k]!=="object"||m[k]===null))add(c,k,m[k]);});add(c,"د موجودۍ د قطارونو شمېر",Array.isArray(m&&m.stock)?m.stock.length:"—");out.appendChild(c);});const c=document.createElement("section");c.className="card";const b=document.createElement("b");b.textContent="د اصلي حساب لنډ حالت";c.appendChild(b);add(c,"د جلا پېرود ریکارډونه",result.purchasesArrayCount);add(c,"خرڅلاو ریکارډونه",result.salesCount);add(c,"مصارف ریکارډونه",result.expensesCount);add(c,"صندوق نغدې",result.cash);add(c,"د ذخیرې اوږدوالی",result.rawLength);out.appendChild(c);reportText=JSON.stringify(result,null,2);const pre=document.createElement("pre");pre.textContent=reportText;out.appendChild(pre);$("status").textContent="راپور جوړ شو؛ یوازې لوستل شوي معلومات دي او ذخیره نه ده بدله شوې.";$("copy").disabled=false;}catch(e){$("status").textContent="راپور جوړ نه شو: "+e.message+"؛ معلومات نه دي بدل شوي.";}}
+$("run").addEventListener("click",run);$("copy").addEventListener("click",async()=>{if(!reportText)return;try{await navigator.clipboard.writeText(reportText);$("status").textContent="راپور کاپي شو؛ دلته یې راولېږه.";}catch(e){const t=document.createElement("textarea");t.value=reportText;document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();$("status").textContent=ok?"راپور کاپي شو؛ دلته یې راولېږه.":"راپور لاندې ښکاري؛ اوږد فشار ورکړه او Copy وټاکه.";}});})();
 </script></main></body></html>
