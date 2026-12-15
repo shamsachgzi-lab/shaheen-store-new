@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174f9c"><title>د شاهین فروشگاه — خوندي راپور</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#172033;font-family:Arial,Tahoma,sans-serif;line-height:1.7}
+header{background:linear-gradient(120deg,#174f9c,#1879bd);color:#fff;padding:20px 16px;border-radius:0 0 18px 18px}
+header h2{margin:0;font-size:20px}header p{margin:5px 0 0;font-size:12px;opacity:.9}
+main{max-width:760px;margin:auto;padding:12px}
+.panel{background:#fff;border:1px solid #e0e7f0;border-radius:14px;padding:14px;margin:12px 0}
+button{border:0;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:bold;background:#1769d2;color:#fff;width:100%;margin:5px 0}
+button.secondary{background:#e8eef7;color:#1e3554}
+.note{font-size:12px;color:#5d6b7d}
+.status{padding:10px;border-radius:10px;background:#eef4fc;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{border:1px solid #e1e8f0;border-radius:11px;padding:10px;background:#fbfdff}
+.stat span{display:block;color:#59677a;font-size:12px}.stat b{font-size:18px;direction:ltr;display:block;text-align:right}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:rtl;font:13px/1.7 Arial,Tahoma,sans-serif}
+</style></head>
+<body>
+<header><h2>شاهین فروشگاه — د معلوماتو خوندي راپور</h2><p>یوازې لوستل؛ اصلي معلومات نه بدلوي، نه یې پاکوي او نه یې بل ځای ته لېږي.</p></header>
+<main>
+<div class="panel">
+<p>دا پاڼه په هماغه Safari کې خلاصه کړه چې د شاهین فروشگاه اپ پکې کاروې. لاندې تڼۍ کېکاږه؛ راپور به ستا له همدې موبایل څخه جوړ شي.</p>
+<button id="read">معلومات ولوله او راپور جوړ کړه</button>
+<div class="note">یادونه: د راپور جوړولو لپاره انټرنېټ ته ستا د معلوماتو لېږل نه کېږي. دا پاڼه یوازې د همدې وېب‌سایټ ذخیره لولي.</div>
+</div>
+<div id="out" class="panel" hidden>
+<h3>لنډ راپور</h3><div id="stats" class="grid"></div>
+<h3>د راپور متن</h3><div id="report" class="status"></div>
+<button id="copy">لنډ راپور کاپي کړه</button>
+<button id="refresh" class="secondary">بیا راپور جوړ کړه</button>
+</div>
+<div id="err" class="panel" hidden></div>
+</main>
+<script>
+(function(){
+'use strict';
+const KEY='SHAHEEN_STORE_NEW_V1';
+function decodeStoredDB(stored){
+ if(!stored||!stored.startsWith('SSZ1'))return stored;
+ const codes=[];for(let i=4;i+1<stored.length;i+=2)codes.push(stored.charCodeAt(i)*65536+stored.charCodeAt(i+1));
+ if(!codes.length)return '';
+ const dict=new Array(65536);for(let i=0;i<65536;i++)dict[i]=String.fromCharCode(i);
+ let next=65536,w=dict[codes[0]],out=w;
+ for(let i=1;i<codes.length;i++){const code=codes[i],entry=code<next?dict[code]:(code===next?w+w.charAt(0):null);if(entry===null||entry===undefined)throw new Error('د کمپرس شوې ذخیرې لوستل ناکام شول');out+=entry;dict[next++]=w+entry.charAt(0);w=entry;}
+ return out;
+}
+const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+const arr=(db,k)=>Array.isArray(db[k])?db[k]:[];
+function dateOf(x){return x?.date||x?.createdAt||x?.created_at||x?.time||x?.timestamp||''}
+function sumField(a,k){return a.reduce((s,x)=>s+(Number(x?.[k])||0),0)}
+function run(){
+ const raw=localStorage.getItem(KEY);
+ if(!raw)throw new Error('د '+KEY+' په نوم ذخیره په دې Safari کې ونه موندل شوه. اپ په هماغه ادرس او هماغه Safari کې خلاص کړه.');
+ const parsed=JSON.parse(decodeStoredDB(raw));
+ const db=parsed?.database&&typeof parsed.database==='object'?parsed.database:parsed;
+ if(!db||typeof db!=='object')throw new Error('ذخیره ولوستل شوه، خو د معلوماتو جوړښت سم نه دی.');
+ const names=['products','customers','sales','purchases','expenses','payments','suppliers','customerPayments','sarafAccounts','sarafTransactions','deletedSales','stockAdjustments','archives'];
+ const counts={};names.forEach(k=>counts[k]=arr(db,k).length);
+ const sales=arr(db,'sales'),purchases=arr(db,'purchases'),expenses=arr(db,'expenses');
+ const dates=[...sales,...purchases,...expenses].map(dateOf).filter(Boolean).sort();
+ const lines=[
+ 'د شاهین فروشگاه خوندي تشخیصي راپور',
+ 'وخت: '+new Date().toLocaleString('en-GB'),
+ 'ذخیره: '+KEY,
+ 'د ذخیرې لوستل: بریالي',
+ 'د اصلي معلوماتو بدلون: نه دی شوی',
+ '',
+ 'د ثبتونو شمېر:'
+ ];
+ names.forEach(k=>lines.push(k+': '+counts[k]));
+ lines.push('',
+ 'د خرڅلاو ټولټال (د total فیلډ مجموعه): '+fmt(sumField(sales,'total'))+' AFN',
+ 'د پېرود ټولټال (د total فیلډ مجموعه): '+fmt(sumField(purchases,'total'))+' AFN',
+ 'د مصارفو ټولټال (د amount فیلډ مجموعه): '+fmt(sumField(expenses,'amount'))+' AFN',
+ 'د خرڅلاو paid مجموعه: '+fmt(sumField(sales,'paid'))+' AFN',
+ 'د خرڅلاو remaining مجموعه: '+fmt(sumField(sales,'remaining'))+' AFN',
+ 'د DB نغدې پیسې (cash): '+(db.cash??'فیلډ نشته'),
+ 'د پانګې معلومات شته: '+(db.capital?'هو':'نه/جلا فیلډ نه لیدل کېږي'),
+ 'د خرڅلاو/پېرود/مصارفو د نېټو حدود: '+(dates.length?dates[0]+' — '+dates[dates.length-1]:'نېټه ونه موندل شوه'),
+ '',
+ 'د معلوماتو د جدولونو د فیلډونو بېلګې:'
+ );
+ ['sales','purchases','customers','products','payments','expenses'].forEach(k=>{
+ const a=arr(db,k),keys=a[0]&&typeof a[0]==='object'?Object.keys(a[0]).slice(0,35):[];
+ lines.push(k+' فیلډونه: '+(keys.join(', ')||'ثبت نشته'));
+ });
+ lines.push('','یادونه: پورونه او حسابي توازنونه باید د اپ د اصلي حسابي منطق له مخې جلا تایید شي؛ دا راپور یوازې شمېر او عمومي مجموعه ښيي.');
+ const report=lines.join('\n');
+ document.getElementById('out').hidden=false;
+ document.getElementById('err').hidden=true;
+ document.getElementById('report').textContent=report;
+ const labels=[['محصولات',counts.products],['مشتریان',counts.customers],['خرڅلاو',counts.sales],['پېرودونه',counts.purchases],['مصارف',counts.expenses],['تادیات',counts.payments],['عرضه کوونکي',counts.suppliers],['پخواني حذف شوي خرڅلاو',counts.deletedSales]];
+ document.getElementById('stats').innerHTML=labels.map(([l,v])=>'<div class="stat"><span>'+l+'</span><b>'+fmt(v)+'</b></div>').join('');
+ document.getElementById('copy').onclick=async()=>{
+  const el=document.getElementById('report');
+  try{await navigator.clipboard.writeText(report);alert('راپور کاپي شو. اوس یې دلته په پیغام کې Paste کړه.');}
+  catch(e){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);alert('راپور انتخاب شو. Copy ووهه، بیا یې دلته Paste کړه.');}
+ };
+}
+document.getElementById('read').addEventListener('click',()=>{try{run()}catch(e){document.getElementById('err').hidden=false;document.getElementById('err').textContent='ستونزه: '+(e.message||e);}});
+document.getElementById('refresh').addEventListener('click',()=>{try{run()}catch(e){document.getElementById('err').hidden=false;document.getElementById('err').textContent='ستونزه: '+(e.message||e);}});
+})();
+</script></body></html>
