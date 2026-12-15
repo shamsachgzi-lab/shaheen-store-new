@@ -4344,44 +4344,59 @@ function setSalePayment(type){
  updateSalePreview();
 }
 function addSale(){
- if(!saleCart.length)return alert("لومړی لږ تر لږه یو جنس بل ته اضافه کړه.");
- const customer=value("saleCustomer").trim(),subtotal=saleCart.reduce((a,x)=>a+x.qty*x.price,0);
+ if(!Array.isArray(saleCart)||!saleCart.length)return alert("لومړی لږ تر لږه یو جنس بل ته اضافه کړه.");
+ const customer=value("saleCustomer").trim(),subtotal=saleCart.reduce((a,x)=>a+Number(x.qty||0)*Number(x.price||0),0);
  const discount=saleDiscountAmount(subtotal),paid=number("salePaid"),total=subtotal-discount;
  if(number("saleDiscount")<0||number("saleDiscount")>subtotal||paid<0||paid>total)return alert("د تخفیف اندازه یا ورکړل شوې پیسې سمې نه دي");
- let c=null;
  if(!customer)return alert("د پېرودونکي نوم ولیکه؛ دا نوم به په رسید کې چاپ شي.");
- c=db.customers.find(x=>String(x.id)===String(selectedSaleCustomerId))||db.customers.find(x=>String(x.name).toLowerCase()===customer.toLowerCase())||null;
- if(total-paid>0&&!c){c={id:uid(),name:customer,phone:"",debt:0,type:"active",created:today()};db.customers.push(c);}
- const invoiceCustomerName=c?.name||customer,previousDebt=c?Number(c.debt||0):0;
- for(const item of saleCart){const p=db.products.find(x=>x.id===item.productId);if(!p||Number(p.qty)<item.stockQty)return alert("د "+item.productName+" موجودي بدله شوې؛ کارټ بیا وګوره.");}
- const invoice=nextSaleInvoiceNumber(),date=value("saleDate")||today(),createdAt=new Date().toISOString();
- let paidLeft=paid,discountLeft=discount;
- saleCart.forEach((item,index)=>{
-  const p=db.products.find(x=>x.id===item.productId),lineSubtotal=item.qty*item.price;
-  const lineDiscount=index===saleCart.length-1?discountLeft:(subtotal?discount*lineSubtotal/subtotal:0);
-  discountLeft-=lineDiscount;
-  const lineTotal=lineSubtotal-lineDiscount;
-  const linePaid=index===saleCart.length-1?paidLeft:(total?paid*lineTotal/total:0);
-  paidLeft-=linePaid;
-  const lineDebt=lineTotal-linePaid;
-  p.qty=Number(p.qty)-item.stockQty;
-  const lineProfit=(item.price-item.costAtSale*item.factor)*item.qty-lineDiscount;
-  db.sales.push({id:uid(),invoice,productId:p.id,productName:item.productName,qty:item.qty,unit:item.unit,stockQty:item.stockQty,unitFactor:item.factor,saleType:item.saleType||"retail",price:item.price,subtotal:lineSubtotal,discount:lineDiscount,discountPercent:number("saleDiscount"),total:lineTotal,costAtSale:item.costAtSale,profit:lineProfit,paid:linePaid,debt:lineDebt,customer:invoiceCustomerName,customerId:c?.id||"",previousDebt,note:value("saleNote"),date,createdAt});
- });
- db.cash=Number(db.cash||0)+paid;
- if(c)c.debt=Number(c.debt||0)+(total-paid);
- saveDB();
- saleCart=[];["saleCustomer","salePaid","saleDiscount","saleNote","saleProductSearch"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
- document.getElementById("saleQty").value="1";selectedSaleCustomerId="";
- document.getElementById("saleDate").value=today();updateSaleDateLabel();document.getElementById("saleCustomerResults").classList.add("hidden");
- refreshAll();
- // رسید د اپلیکیشن دننه په بشپړ سکرین کې ښکاره کړه؛ نوی براوزر یا about:blank مه پرانیزه.
- const savedSale=(db.sales||[]).find(x=>String(x.invoice)===String(invoice));
- if(savedSale){
-   printSale(savedSale.id);
- }else{
-   alert("خرڅلاو ثبت شو، خو رسید ونه موندل شو. د خرڅلاو له تاریخچې یې پرانیزه.");
+ const c=db.customers.find(x=>String(x.id)===String(selectedSaleCustomerId))||db.customers.find(x=>String(x.name).toLowerCase()===customer.toLowerCase())||null;
+ for(const item of saleCart){
+  const p=db.products.find(x=>String(x.id)===String(item.productId));
+  if(!p||!Number.isFinite(Number(item.stockQty))||Number(p.qty)<Number(item.stockQty))return alert("د "+(item.productName||"جنس")+" موجودي کافي نه ده؛ کارټ بیا وګوره.");
  }
+ // د څو جنسونو خرڅلاو د یوې معاملې په توګه خوندي کېږي؛ د خطا پر مهال ټول بدلونونه بېرته ګرځول کېږي.
+ const before=JSON.stringify(db);
+ const invoice=nextSaleInvoiceNumber(),date=value("saleDate")||today(),createdAt=new Date().toISOString();
+ try{
+  const invoiceCustomerName=c?.name||customer,previousDebt=c?Number(c.debt||0):0;
+  if(total-paid>0&&!c)db.customers.push({id:uid(),name:customer,phone:"",debt:0,type:"active",created:today()});
+  const saleCustomerRecord=c||db.customers.find(x=>String(x.name).toLowerCase()===customer.toLowerCase());
+  let paidLeft=paid,discountLeft=discount;
+  for(let index=0;index<saleCart.length;index++){
+   const item=saleCart[index],p=db.products.find(x=>String(x.id)===String(item.productId));
+   const lineSubtotal=Number(item.qty)*Number(item.price);
+   const lineDiscount=index===saleCart.length-1?discountLeft:(subtotal?discount*lineSubtotal/subtotal:0);
+   discountLeft-=lineDiscount;
+   const lineTotal=lineSubtotal-lineDiscount;
+   const linePaid=index===saleCart.length-1?paidLeft:(total?paid*lineTotal/total:0);
+   paidLeft-=linePaid;
+   const lineDebt=lineTotal-linePaid;
+   p.qty=Number(p.qty)-Number(item.stockQty);
+   const lineProfit=(Number(item.price)-Number(item.costAtSale)*Number(item.factor))*Number(item.qty)-lineDiscount;
+   db.sales.push({id:uid(),invoice,productId:p.id,productName:item.productName,qty:Number(item.qty),unit:item.unit,stockQty:Number(item.stockQty),unitFactor:Number(item.factor),saleType:item.saleType||"retail",price:Number(item.price),subtotal:lineSubtotal,discount:lineDiscount,discountPercent:number("saleDiscount"),total:lineTotal,costAtSale:Number(item.costAtSale),profit:lineProfit,paid:linePaid,debt:lineDebt,customer:invoiceCustomerName,customerId:saleCustomerRecord?.id||"",previousDebt,note:value("saleNote"),date,createdAt});
+  }
+  db.cash=Number(db.cash||0)+paid;
+  if(saleCustomerRecord)saleCustomerRecord.debt=Number(saleCustomerRecord.debt||0)+(total-paid);
+  const serialized=JSON.stringify(db);
+  localStorage.setItem(DB_KEY,serialized);
+  const check=localStorage.getItem(DB_KEY);
+  if(!check||check.length!==serialized.length)throw new Error("د معلوماتو د خوندي کولو تایید ناکام شو");
+ }catch(e){
+  try{db=JSON.parse(before)}catch(restoreError){}
+  refreshAll();
+  return alert("د څو جنسونو خرڅلاو خوندي نه شو؛ هېڅ جنس له موجودۍ نه دی کم شوی. د ذخیرې/موجودۍ ستونزه: "+(e&&e.message?e.message:"ناپېژندل شوې تېروتنه"));
+ }
+ saleCart=[];
+ ["saleCustomer","salePaid","saleDiscount","saleNote","saleProductSearch"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+ const qtyInput=document.getElementById("saleQty");if(qtyInput)qtyInput.value="1";
+ selectedSaleCustomerId="";
+ const dateInput=document.getElementById("saleDate");if(dateInput)dateInput.value=today();
+ updateSaleDateLabel();
+ document.getElementById("saleCustomerResults")?.classList.add("hidden");
+ refreshAll();
+ const savedSale=db.sales.find(x=>String(x.invoice)===String(invoice));
+ if(savedSale){try{printSale(savedSale.id)}catch(e){alert("خرڅلاو ثبت شو؛ رسید پرانیستل نه شو. له تاریخچې یې لیدلی شې.")}}
+ else alert("خرڅلاو ثبت شو، خو رسید ونه موندل شو. د خرڅلاو له تاریخچې یې پرانیزه.");
 }
 function renderSales(){ renderSaleCart(); updateSalePreview(); }
 
