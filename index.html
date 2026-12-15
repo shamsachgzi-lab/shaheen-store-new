@@ -3294,7 +3294,7 @@ function closeProductFormPage(){show("products");}
   </div>
   <div class="sale-simple sale-product-search">
    <label>د جنس نوم یا بارکوډ ولټوه</label>
-   <input id="saleProductSearch" type="text" autocomplete="off" placeholder="د جنس نوم یا بارکوډ ولیکه...">
+   <input id="saleProductSearch" type="text" autocomplete="off" oninput="filterSaleProducts()" onkeyup="filterSaleProducts()" placeholder="د جنس نوم یا بارکوډ ولیکه...">
    <button type="button" id="saleKeyboardDone" class="sale-keyboard-done" onclick="document.getElementById('saleProductSearch').blur();this.hidden=true" hidden>کیبورډ بند کړه ✓</button>
    <div id="saleSearchResults" class="sale-search-results hidden"></div>
    <select id="saleProduct" class="hidden" aria-label="جنس"></select>
