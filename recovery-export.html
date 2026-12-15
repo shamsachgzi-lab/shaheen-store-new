@@ -12,13 +12,18 @@
 <p>دا پاڼه یوازې د همدې ویب‌سایټ localStorage لولي. معلومات نه بدلوي، نه پاکوي او هېڅ سرور ته یې نه لېږي.</p>
 <div class="safe"><b>خوندي لوستل:</b> یوازې د لوستلو او متن د کاپي کولو کار کوي.</div>
 <div class="warn"><b>مهم:</b> د اپ ذخیره مه پاکوه او اپ مه حذفوه. دا پاڼه باید په هماغه Safari او هماغه ادرس/ډومېن کې پرانیستل شي چې اپ پکې کارېده.</div>
-<button id="read" type="button">معلومات ولوله او په برخو یې ښکاره کړه</button>
+<button id="read" type="button">معلومات ولوله</button>
+<button id="download" type="button" disabled>بشپړ معلومات د فایل په توګه خوندي کړه</button>
 <div id="status" aria-live="polite">تر اوسه معلومات نه دي لوستل شوي.</div>
 <div id="parts"></div>
 </main>
 <script>
 (function(){
- const status=document.getElementById("status"),parts=document.getElementById("parts"),btn=document.getElementById("read");
+ const status=document.getElementById("status"),parts=document.getElementById("parts"),btn=document.getElementById("read"),download=document.getElementById("download");let exportText="";
+ download.addEventListener("click",function(){
+  if(!exportText){status.textContent="لومړی معلومات ولوله.";return;}
+  try{const blob=new Blob([exportText],{type:"application/json;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="shaheen-store-recovery-export.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent="فایل جوړ شو. د Safari Downloads یا Files اپ کې یې پیدا کړه او دلته یې د ضمیمې په توګه راولېږه.";}catch(e){status.textContent="د فایل جوړولو ستونزه: "+String(e&&e.message||e);}
+ });
  btn.addEventListener("click",function(){
   btn.disabled=true;parts.replaceChildren();
   try{
@@ -31,8 +36,9 @@
    }
    const payload={format:"shaheen-store-readonly-localstorage-export-v2",createdAt:new Date().toISOString(),origin:location.origin,page:location.href,storageKeyCount:entries.length,entries:entries};
    const raw=JSON.stringify(payload);
+   exportText=raw;download.disabled=false;
    const chunkSize=1000,total=Math.ceil(raw.length/chunkSize);
-   status.textContent="موندل شوې اړوندې ذخیرې: "+entries.length+"؛ د متن ټول اوږدوالی: "+raw.length+"؛ برخې: "+total+". لاندې هره برخه جلا کاپي او دلته یې راولېږه. هېڅ معلومات نه دي بدل شوي.";
+   status.textContent="موندل شوې اړوندې ذخیرې: "+entries.length+"؛ د متن ټول اوږدوالی: "+raw.length+" توري. د بشپړ فایل د خوندي کولو تڼۍ ووهه. هېڅ معلومات نه دي بدل شوي.";
    for(let i=0;i<total;i++){
     const part=document.createElement("section");part.className="part";
     const label=document.createElement("div");label.textContent="برخه "+(i+1)+" له "+total;
