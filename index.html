@@ -3624,8 +3624,31 @@ function closeProductFormPage(){show("products");}
 
 const DB_KEY="SHAHEEN_STORE_NEW_V1";
 const LEGACY_DB_KEY="SHAHEEN_DUKAN_PRO_V2";
+function encodeStoredDB(raw){
+ const dict=new Map();let next=65536,w="",codes=[];
+ for(let i=0;i<65536;i++)dict.set(String.fromCharCode(i),i);
+ for(let i=0;i<raw.length;i++){const ch=raw.charAt(i),wc=w+ch;if(dict.has(wc))w=wc;else{codes.push(dict.get(w));dict.set(wc,next++);w=ch;}}
+ if(w)codes.push(dict.get(w));
+ let packed="SSZ1";for(const code of codes)packed+=String.fromCharCode(Math.floor(code/65536),code%65536);
+ return packed;
+}
+function decodeStoredDB(stored){
+ if(!stored||!stored.startsWith("SSZ1"))return stored;
+ const codes=[];for(let i=4;i+1<stored.length;i+=2)codes.push(stored.charCodeAt(i)*65536+stored.charCodeAt(i+1));
+ if(!codes.length)return "";
+ const dict=new Array(65536);for(let i=0;i<65536;i++)dict[i]=String.fromCharCode(i);
+ let next=65536,w=dict[codes[0]],out=w;
+ for(let i=1;i<codes.length;i++){const code=codes[i],entry=code<next?dict[code]:(code===next?w+w.charAt(0):null);if(entry===null||entry===undefined)throw new Error("د ذخیرې معلومات سم نه دي");out+=entry;dict[next++]=w+entry.charAt(0);w=entry;}
+ return out;
+}
+function writeStoredDB(data){
+ const raw=typeof data==="string"?data:JSON.stringify(data),packed=encodeStoredDB(raw);
+ localStorage.setItem(DB_KEY,packed);
+ const check=localStorage.getItem(DB_KEY);
+ if(!check||decodeStoredDB(check)!==raw)throw new Error("د معلوماتو د خوندي کولو تایید ناکام شو");
+}
 let db;
-try{db=JSON.parse(localStorage.getItem(DB_KEY)||"null")}catch(e){db=null}
+try{db=JSON.parse(decodeStoredDB(localStorage.getItem(DB_KEY)||"null"))}catch(e){db=null}
 // خوندي مهاجرت: که نوې ذخیره تشه وي، پخوانۍ Dukan Pro ذخیره ولوله؛
  // پخوانۍ ذخیره مه حذفوه او مه یې بدلوه.
 try{
@@ -3636,7 +3659,7 @@ try{
   const legacy=JSON.parse(localStorage.getItem(LEGACY_DB_KEY)||"null");
   if(hasRecords(legacy)){
    db=legacy;
-   localStorage.setItem(DB_KEY,JSON.stringify(db));
+   writeStoredDB(db);
    console.info("Shaheen Store: legacy Dukan Pro data safely copied; original key retained.");
   }
  }
@@ -3671,14 +3694,14 @@ if(!db.settings.sarafDeletedHistoryCashCorrectionV1){
 
 
 
-function saveDB(){localStorage.setItem(DB_KEY,JSON.stringify(db))}
+function saveDB(){writeStoredDB(db)}
 function runStorageDiagnostic(){
  const keys=[];
  for(let i=0;i<localStorage.length;i++){
   const key=localStorage.key(i);
   if(key && /(SHAHEEN|DUKAN|DUK|STORE)/i.test(key)){
    let parsed=null,parseError=false;
-   try{parsed=JSON.parse(localStorage.getItem(key)||"null")}catch(e){parseError=true}
+   try{parsed=JSON.parse(key===DB_KEY?decodeStoredDB(localStorage.getItem(key)||"null"):(localStorage.getItem(key)||"null"))}catch(e){parseError=true}
    const root=parsed?.database&&typeof parsed.database==="object"?parsed.database:parsed;
    keys.push({key,products:Array.isArray(root?.products)?root.products.length:"—",customers:Array.isArray(root?.customers)?root.customers.length:"—",parseError});
   }
@@ -3695,7 +3718,7 @@ function runStorageDiagnostic(){
  const visibleProductRows=document.getElementById("productList")?.children?.length??"نه شته";
  const currentRaw=localStorage.getItem(DB_KEY);
  let storedProducts="—",storedCustomers="—",storageError=false;
- try{const parsed=JSON.parse(currentRaw||"null");const root=parsed?.database&&typeof parsed.database==="object"?parsed.database:parsed;storedProducts=Array.isArray(root?.products)?root.products.length:"—";storedCustomers=Array.isArray(root?.customers)?root.customers.length:"—";}catch(e){storageError=true;}
+ try{const parsed=JSON.parse(decodeStoredDB(currentRaw||"null"));const root=parsed?.database&&typeof parsed.database==="object"?parsed.database:parsed;storedProducts=Array.isArray(root?.products)?root.products.length:"—";storedCustomers=Array.isArray(root?.customers)?root.customers.length:"—";}catch(e){storageError=true;}
  const customerDebtTotal=(db.customers||[]).reduce((n,x)=>n+Number(x?.debt||0),0);
   const customersWithDebt=(db.customers||[]).filter(x=>Number(x?.debt||0)!==0).length;
   const openingTotal=(db.customers||[]).reduce((n,x)=>n+Number(x?.opening||0),0);
@@ -4378,9 +4401,7 @@ function addSale(){
   db.cash=Number(db.cash||0)+paid;
   if(saleCustomerRecord)saleCustomerRecord.debt=Number(saleCustomerRecord.debt||0)+(total-paid);
   const serialized=JSON.stringify(db);
-  localStorage.setItem(DB_KEY,serialized);
-  const check=localStorage.getItem(DB_KEY);
-  if(!check||check.length!==serialized.length)throw new Error("د معلوماتو د خوندي کولو تایید ناکام شو");
+  writeStoredDB(serialized);
  }catch(e){
   try{db=JSON.parse(before)}catch(restoreError){}
   refreshAll();
