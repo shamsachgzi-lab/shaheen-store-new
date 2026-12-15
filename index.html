@@ -3721,11 +3721,6 @@ async function runDeepStorageDiagnostic(){
      const counts=[];
      if(stores.length){
       const tx=dbi.transaction(stores,"readonly");
-      await Promise.all(stores.map(name=>new Promise(resolve=>{
-       const q=tx.objectStore(name).count();
-       q.onsuccess=()=>resolve(name+"="+q.result);
-       q.onerror=()=>resolve(name+"=د شمېر تېروتنه");
-      })));
       counts.push(...await Promise.all(stores.map(name=>new Promise(resolve=>{
        const q=tx.objectStore(name).count();
        q.onsuccess=()=>resolve(name+"="+q.result);
