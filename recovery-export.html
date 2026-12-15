@@ -1,66 +1,52 @@
 <!doctype html>
 <html lang="ps" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>د شاهین فروشگاه د معلوماتو خوندي ایستل</title>
 <style>
-:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;padding:22px;background:#f3f6fb;color:#17243a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.7}.wrap{max-width:620px;margin:30px auto;background:#fff;border:1px solid #dce4ef;border-radius:18px;padding:24px;box-shadow:0 8px 30px #18365a12}h1{font-size:22px;margin:0 0 12px;color:#12345a}.note{background:#fff7e6;border:1px solid #f1d79b;border-radius:12px;padding:12px;margin:16px 0}.safe{background:#eaf7ef;border:1px solid #b9dfc6;border-radius:12px;padding:12px;margin:16px 0}button{width:100%;border:0;border-radius:12px;padding:15px;background:#1455a0;color:white;font-size:17px;font-weight:700;margin:14px 0;cursor:pointer}button:disabled{opacity:.5}#status{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;color:#243b59}small{color:#53657d}
-</style>
-</head>
-<body>
-<main class="wrap">
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#f3f6fb;color:#17243a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8}.wrap{max-width:700px;margin:18px auto;background:#fff;border:1px solid #dce4ef;border-radius:16px;padding:20px}h1{font-size:21px;color:#12345a}.safe{background:#eaf7ef;border:1px solid #b9dfc6;padding:12px;border-radius:10px}.warn{background:#fff7e6;border:1px solid #f1d79b;padding:12px;border-radius:10px}button{border:0;border-radius:10px;padding:12px 16px;background:#1455a0;color:white;font-size:16px;font-weight:700;cursor:pointer;margin:8px 0}button.copy{width:auto;font-size:14px;padding:8px 12px}textarea{width:100%;min-height:120px;direction:ltr;text-align:left;font:12px monospace;padding:10px;border:1px solid #b8c5d6;border-radius:8px;overflow-wrap:anywhere}#parts{display:grid;gap:14px;margin-top:18px}.part{border:1px solid #dce4ef;border-radius:10px;padding:12px}.meta{font-size:13px;color:#52647a;direction:ltr;text-align:left;overflow-wrap:anywhere}
+</style></head>
+<body><main class="wrap">
 <h1>د شاهین فروشگاه د معلوماتو خوندي ایستل</h1>
-<p>دا جلا پاڼه یوازې د همدې ویب‌سایټ د براوزر ذخیره لولي او د لوستل شوو معلوماتو یو فایل ستا آیفون ته ښکته کوي.</p>
-<div class="safe"><strong>یوازې لوستل:</strong> دا پاڼه په localStorage کې هېڅ معلومات نه لیکي، نه یې پاکوي، نه اپ بدلوي او نه معلومات انټرنېټ ته لېږي.</div>
-<div class="note"><strong>مهم:</strong> د پاڼې د پرانیستلو پر مهال د اصلي اپ ذخیره مه پاکوه او اپ مه حذفوه. که فایل ښکته شو، په Files کې یې وساته او دلته یې مه رااستوه تر څو چې فایل خوندي نه وي.</div>
-<button id="exportBtn" type="button">د ذخیرې خوندي فایل جوړ کړه</button>
-<div id="status" role="status">چمتو دی. د پورته تڼۍ په وهلو سره به د اړوندو ذخېرو خام معلومات ښکته شي.</div>
-<p><small>دا فایل د همدې ادرس د localStorage معلوماتو لپاره دی. که براوزر د اصلي اپ له ذخیرې سره جلا ځای وکاروي، ښايي اړوند معلومات پکې ونه موندل شي.</small></p>
+<p>دا پاڼه یوازې د همدې ویب‌سایټ localStorage لولي. معلومات نه بدلوي، نه پاکوي او هېڅ سرور ته یې نه لېږي.</p>
+<div class="safe"><b>خوندي لوستل:</b> یوازې د لوستلو او متن د کاپي کولو کار کوي.</div>
+<div class="warn"><b>مهم:</b> د اپ ذخیره مه پاکوه او اپ مه حذفوه. دا پاڼه باید په هماغه Safari او هماغه ادرس/ډومېن کې پرانیستل شي چې اپ پکې کارېده.</div>
+<button id="read" type="button">معلومات ولوله او په برخو یې ښکاره کړه</button>
+<div id="status" aria-live="polite">تر اوسه معلومات نه دي لوستل شوي.</div>
+<div id="parts"></div>
 </main>
 <script>
 (function(){
- const button=document.getElementById("exportBtn");
- const status=document.getElementById("status");
- button.addEventListener("click",function(){
-  button.disabled=true;
+ const status=document.getElementById("status"),parts=document.getElementById("parts"),btn=document.getElementById("read");
+ btn.addEventListener("click",function(){
+  btn.disabled=true;parts.replaceChildren();
   try{
    const entries=[];
    for(let i=0;i<localStorage.length;i++){
     const key=localStorage.key(i);
-    if(key===null)continue;
-    if(/SHAHEEN|DUKAN|DUK|STORE/i.test(key)){
-     const value=localStorage.getItem(key);
-     entries.push({key:key,value:value});
+    if(key!==null && /SHAHEEN|DUKAN|DUK|STORE/i.test(key)){
+     entries.push({key:key,value:localStorage.getItem(key)});
     }
    }
-   const payload={
-    format:"shaheen-store-readonly-localstorage-export-v1",
-    createdAt:new Date().toISOString(),
-    origin:location.origin,
-    page:location.href,
-    storageKeyCount:entries.length,
-    entries:entries
-   };
-   const json=JSON.stringify(payload);
-   const blob=new Blob([json],{type:"application/json;charset=utf-8"});
-   const url=URL.createObjectURL(blob);
-   const a=document.createElement("a");
-   a.href=url;
-   a.download="shaheen-store-readonly-storage-"+new Date().toISOString().replace(/[:.]/g,"-")+".json";
-   document.body.appendChild(a);
-   a.click();
-   a.remove();
-   setTimeout(function(){URL.revokeObjectURL(url);},30000);
-   status.textContent="لوستل بشپړ شول. اړوندې ذخیرې: "+entries.length+"\nد فایل اندازه: "+blob.size+" bytes\nفایل باید د آیفون په Downloads یا Files کې ښکته شوی وي.\n\nد معلوماتو هېڅ برخه نه ده بدله شوې.";
-  }catch(error){
-   status.textContent="د لوستلو یا فایل جوړولو ستونزه: "+String(error&&error.message||error)+"\nذخیره نه ده بدله شوې.";
-  }finally{
-   button.disabled=false;
-  }
+   const payload={format:"shaheen-store-readonly-localstorage-export-v2",createdAt:new Date().toISOString(),origin:location.origin,page:location.href,storageKeyCount:entries.length,entries:entries};
+   const raw=JSON.stringify(payload);
+   const chunkSize=5000,total=Math.ceil(raw.length/chunkSize);
+   status.textContent="موندل شوې اړوندې ذخیرې: "+entries.length+"؛ د متن ټول اوږدوالی: "+raw.length+"؛ برخې: "+total+". لاندې هره برخه جلا کاپي او دلته یې راولېږه. هېڅ معلومات نه دي بدل شوي.";
+   for(let i=0;i<total;i++){
+    const part=document.createElement("section");part.className="part";
+    const label=document.createElement("div");label.textContent="برخه "+(i+1)+" له "+total;
+    const area=document.createElement("textarea");area.readOnly=true;area.value=raw.slice(i*chunkSize,(i+1)*chunkSize);
+    const copy=document.createElement("button");copy.className="copy";copy.type="button";copy.textContent="دا برخه کاپي کړه";
+    copy.addEventListener("click",async function(){
+     try{await navigator.clipboard.writeText(area.value);copy.textContent="کاپي شوه";}
+     catch(e){area.focus();area.select();copy.textContent="متن انتخاب شو؛ Copy یې کړه";}
+    });
+    const meta=document.createElement("div");meta.className="meta";meta.textContent="PART "+(i+1)+"/"+total;
+    part.append(label,copy,area,meta);parts.appendChild(part);
+   }
+  }catch(e){status.textContent="د لوستلو ستونزه: "+String(e&&e.message||e)+". ذخیره نه ده بدله شوې.";}
+  finally{btn.disabled=false;}
  });
 })();
-</script>
-</body>
-</html>
+</script></body></html>
