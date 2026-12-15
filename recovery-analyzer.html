@@ -3,60 +3,74 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>د شاهین فروشگاه د پخوانیو معلوماتو لوستونکی</title>
+<title>د شاهین فروشگاه د پخواني بیک‌اپ لوستونکی</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:16px;background:#f3f6fb;color:#17243a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8}.wrap{max-width:760px;margin:16px auto;background:#fff;border:1px solid #dce4ef;border-radius:16px;padding:20px}h1{font-size:21px;color:#12345a}textarea{width:100%;min-height:210px;direction:ltr;text-align:left;font:12px monospace;padding:12px;border:1px solid #b8c5d6;border-radius:8px;overflow-wrap:anywhere}button{border:0;border-radius:10px;padding:12px 16px;background:#1455a0;color:white;font-size:16px;font-weight:700;cursor:pointer;margin:8px 0}.safe{background:#eaf7ef;border:1px solid #b9dfc6;padding:12px;border-radius:10px}.warn{background:#fff7e6;border:1px solid #f1d79b;padding:12px;border-radius:10px}#result{white-space:pre-wrap;direction:rtl;background:#f7f9fc;padding:12px;border-radius:8px;margin-top:12px}.ltr{direction:ltr;text-align:left}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#f3f6fb;color:#17243a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.8}.wrap{max-width:760px;margin:16px auto;background:#fff;border:1px solid #dce4ef;border-radius:16px;padding:20px}h1{font-size:21px;color:#12345a}textarea{width:100%;min-height:160px;direction:ltr;text-align:left;font:12px monospace;padding:12px;border:1px solid #b8c5d6;border-radius:8px;overflow-wrap:anywhere}input[type=file]{width:100%;padding:12px;border:1px solid #b8c5d6;border-radius:8px;background:#fff}button{border:0;border-radius:10px;padding:12px 16px;background:#1455a0;color:white;font-size:16px;font-weight:700;cursor:pointer;margin:8px 0}.safe{background:#eaf7ef;border:1px solid #b9dfc6;padding:12px;border-radius:10px}.warn{background:#fff7e6;border:1px solid #f1d79b;padding:12px;border-radius:10px}#result{white-space:pre-wrap;direction:rtl;background:#f7f9fc;padding:12px;border-radius:8px;margin-top:12px}.ltr{direction:ltr;text-align:left}small{color:#52647b}
 </style></head>
 <body><main class="wrap">
-<h1>د شاهین فروشگاه د پخوانیو معلوماتو لوستونکی</h1>
-<div class="safe"><b>یوازې لوستل:</b> دا پاڼه ستا په موبایل کې موجود متن په همدې پاڼه کې تحلیلوي. معلومات نه بدلوي، نه پاکوي او هېڅ سرور ته یې نه لېږي.</div>
-<p>د ۱۱:۱۱ پخوانی JSON متن دلته Paste کړه. که متن څو برخې وي، باید ټولې برخې په اصلي ترتیب سره یوځای شي.</p>
-<div class="warn"><b>مهم:</b> دا پاڼه د اپ اوسنی خالي حساب نه شي ډکولای او پخپله پخواني فایلونه نه شي پیدا کولای. اصلي متن مه حذفوه.</div>
-<textarea id="src" placeholder="پخوانی JSON متن دلته Paste کړه..."></textarea>
-<button id="analyze" type="button">معلومات تحلیل کړه</button>
-<button id="save" type="button" hidden>اصلي معلومات د JSON فایل په توګه خوندي کړه</button>
-<div id="result" aria-live="polite">تر اوسه معلومات نه دي تحلیل شوي.</div>
+<h1>د پخواني بیک‌اپ د پېرود تاریخچې لوستونکی</h1>
+<div class="safe"><b>یوازې لوستل:</b> فایل یوازې ستا په iPhone کې په همدې پاڼه کې لوستل کېږي. هېڅ سرور ته نه لېږل کېږي، اوسنی اپ او حسابونه نه بدلوي.</div>
+<p><b>۱ ــ له Files څخه پخوانی JSON بیک‌اپ وټاکه:</b></p>
+<input id="file" type="file" accept=".json,application/json">
+<p>که فایل نه شې ټاکلای، د JSON متن لاندې Paste کړه:</p>
+<textarea id="src" placeholder="د بیک‌اپ بشپړ JSON متن دلته..."></textarea>
+<button id="analyze" type="button">بیک‌اپ تحلیل کړه</button>
+<div id="result" aria-live="polite">تر اوسه بیک‌اپ نه دی تحلیل شوی.</div>
+<div class="warn"><b>مهم:</b> دا پاڼه یوازې تشخیص کوي. د بیک‌اپ د Restore یا Merge تڼۍ نه لري؛ تر کتنې مخکې هېڅ معلومات مه انتقالوه.</div>
 </main>
 <script>
 (function(){
-const $=id=>document.getElementById(id);let database=null;
+const $=id=>document.getElementById(id);
+let fileText="";
+$("file").addEventListener("change",async()=>{
+ const f=$("file").files&&$("file").files[0];if(!f)return;
+ try{fileText=await f.text();$("src").value="";$("result").textContent="فایل ولوستل شو: "+f.name+" ("+f.size+" bytes). اوس «بیک‌اپ تحلیل کړه» کېکاږه.";}
+ catch(e){fileText="";$("result").textContent="فایل ونه لوستل شو: "+e.message;}
+});
 function decode(stored){
  if(typeof stored!=="string"||!stored.startsWith("SSZ1"))return stored;
  const codes=[];for(let i=4;i+1<stored.length;i+=2)codes.push(stored.charCodeAt(i)*65536+stored.charCodeAt(i+1));
  if(!codes.length)return "";
  const dict=new Array(65536);for(let i=0;i<65536;i++)dict[i]=String.fromCharCode(i);
  let next=65536,w=dict[codes[0]],out=w;
- for(let i=1;i<codes.length;i++){const code=codes[i],entry=code<next?dict[code]:(code===next?w+w.charAt(0):null);if(entry===null||entry===undefined)throw Error("د کمپرس شوو معلوماتو لوستل ناکام شول");out+=entry;dict[next++]=w+entry.charAt(0);w=entry;}
+ for(let i=1;i<codes.length;i++){const code=codes[i],entry=code<next?dict[code]:(code===next?w+w.charAt(0):null);if(entry==null)throw Error("کمپرس شوی متن سم نه لوستل کېږي");out+=entry;dict[next++]=w+entry.charAt(0);w=entry;}
  return out;
 }
-function parse(text){
- let outer;try{outer=JSON.parse(text)}catch(e){throw Error("متن بشپړ JSON نه دی، یا ځینې برخې کمې دي. ټولې برخې په ترتیب سره یوځای کړه.")}
+function parse(txt){
+ let outer;try{outer=JSON.parse(txt)}catch(e){throw Error("JSON نیمګړی یا ناسم دی؛ ټول فایل باید وټاکل شي.")}
  let raw=outer;
  if(outer&&Array.isArray(outer.entries)){
-  const e=outer.entries.find(x=>x&&typeof x.value==="string");
-  if(!e)throw Error("په فایل کې د ذخیرې value ونه موندل شو.");
-  raw=decode(e.value);
-  try{raw=JSON.parse(raw)}catch(e){throw Error("د ذخیرې دننه معلومات نیمګړي یا ناسم دي.")}
- }else if(typeof outer==="string"){raw=JSON.parse(outer)}
+  const e=outer.entries.find(x=>x&&typeof x.value==="string"&&(x.key==="SHAHEEN_STORE_NEW_V1"||x.key==="DUKAN_PRO_DB"))||outer.entries.find(x=>x&&typeof x.value==="string");
+  if(!e)throw Error("په فایل کې د حسابونو ذخیره ونه موندل شوه.");
+  raw=decode(e.value);try{raw=JSON.parse(raw)}catch(e){throw Error("د ذخیرې JSON نه لوستل کېږي.")}
+ }else if(typeof outer==="string"){raw=JSON.parse(decode(outer));}
+ if(raw&&raw.database&&typeof raw.database==="object")raw=raw.database;
  if(!raw||typeof raw!=="object")throw Error("د حسابونو معلومات ونه موندل شول.");
  return raw;
 }
+function fmt(n){return (Number(n)||0).toLocaleString("en-US",{maximumFractionDigits:2});}
 $("analyze").addEventListener("click",()=>{
  try{
-  database=parse($("src").value.trim());
-  const keys=["products","sales","purchases","customers","suppliers","expenses","payments","sarafAccounts","sarafTransactions","stockAdjustments"];
-  let out="د معلوماتو د ثبت وخت: "+(($("src").value.match(/"createdAt"\s*:\s*"([^"]+)/)||[])[1]||"په متن کې نشته")+"\n\n";
-  out+="د موندل شوو ریکارډونو شمېر:\n";
-  for(const k of keys)out+=k+": "+(Array.isArray(database[k])?database[k].length:"برخه نشته") +"\n";
-  out+="\nنغدې پیسې (cash): "+(database.cash??"په فایل کې نشته")+"\n";
-  out+="\nدا یوازې شمېرنه ده؛ هېڅ معلومات نه دي بدل شوي.";
-  $("result").textContent=out;$("save").hidden=false;
- }catch(e){database=null;$("save").hidden=true;$("result").textContent=e.message;}
-});
-$("save").addEventListener("click",()=>{
- if(!database)return;
- const blob=new Blob([JSON.stringify(database)],{type:"application/json;charset=utf-8"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="shaheen-store-old-data.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  const txt=fileText||$("src").value.trim();if(!txt)throw Error("لومړی د Files څخه بیک‌اپ وټاکه یا JSON متن Paste کړه.");
+  const db=parse(txt);
+  const arr=k=>Array.isArray(db[k])?db[k]:[];
+  const purchases=arr("purchases"),sales=arr("sales"),products=arr("products"),customers=arr("customers"),suppliers=arr("suppliers");
+  const sum=purchases.reduce((n,x)=>n+Number(x.total??x.goodsTotal??(Number(x.price||0)*Number(x.qty||x.quantity||0))||0),0);
+  const dates=purchases.map(x=>String(x.date||x.createdAt||"").slice(0,10)).filter(Boolean).sort();
+  const supplierNames=[...new Set(purchases.map(x=>x.supplier||suppliers.find(s=>String(s.id)===String(x.supplierId))?.name).filter(Boolean))];
+  let out="د بیک‌اپ د لوستلو راپور\n";
+  out+="د پېرود ریکارډونه: "+purchases.length+"\n";
+  out+="د پېرود اټکلي مجموعه: "+fmt(sum)+" AFN\n";
+  out+="د پېرود نېټې: "+(dates.length?dates[0]+" تر "+dates[dates.length-1]:"په ریکارډونو کې نشته")+"\n";
+  out+="د پېرود عرضه‌کوونکي: "+(supplierNames.length?supplierNames.join("، "):"نوم نه دی موندل شوی")+"\n\n";
+  out+="نور جدولونه:\nجنسونه: "+products.length+"\nمشتریان: "+customers.length+"\nعرضه‌کوونکي: "+suppliers.length+"\nخرڅلاو: "+sales.length+"\nلګښتونه: "+arr("expenses").length+"\n";
+  if(purchases.length){
+   out+="\nد پېرود د لومړیو 5 ریکارډونو بېلګې:\n";
+   purchases.slice(0,5).forEach((x,i)=>out+=(i+1)+") نېټه: "+(x.date||x.createdAt||"-")+" | جنس: "+(x.productName||x.name||"-")+" | شرکت: "+(x.supplier||supplierNames[0]||"-")+" | مجموعه: "+fmt(x.total??x.goodsTotal??0)+" AFN | رسید: "+(x.invoice||"-")+"\n");
+  }else out+="\nپه دې بیک‌اپ کې د purchases جدول نشته یا تش دی.\n";
+  out+="\nدا یوازې لوستل دي؛ اوسنی حساب او بیک‌اپ نه دي بدل شوي.";
+  $("result").textContent=out;
+ }catch(e){$("result").textContent=e.message;}
 });
 })();
 </script></body></html>
