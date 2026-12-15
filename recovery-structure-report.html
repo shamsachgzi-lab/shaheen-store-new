@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>د شاهین فروشگاه — د معلوماتو د جوړښت خوندي راپور</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:14px;background:#f1f5fa;color:#17243a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.8}.wrap{max-width:780px;margin:12px auto;background:#fff;border:1px solid #dce4ef;border-radius:16px;padding:17px}h1{font-size:20px;color:#12345a;margin:4px 0 12px}.safe{background:#eaf7ef;border:1px solid #b9dfc6;padding:11px;border-radius:10px}.warn{background:#fff7e6;border:1px solid #f1d79b;padding:11px;border-radius:10px}button{border:0;border-radius:10px;padding:12px 14px;background:#1455a0;color:#fff;font-size:15px;font-weight:700;margin:8px 0;cursor:pointer;width:100%}.status{padding:10px 0;color:#52647a;font-size:13px}.card{border:1px solid #dce4ef;border-radius:11px;padding:12px;margin:12px 0}.line{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #edf0f5;padding:6px 0}.line:last-child{border:0}.num{direction:ltr;text-align:left;font-weight:700;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;background:#f7f9fc;padding:12px;border-radius:8px;font-size:12px;user-select:text}.muted{color:#64748b;font-size:12px}
+</style></head>
+<body><main class="wrap">
+<h1>د شاهین فروشگاه — د معلوماتو د جوړښت خوندي راپور</h1>
+<p class="safe"><b>یوازې لوستل:</b> دا پاڼه یوازې د همدې Safari د SHAHEEN_STORE_NEW_V1 ذخیره لولي. هېڅ معلومات نه بدلوي، نه یې پاکوي او نه یې انټرنېټ ته لېږي.</p>
+<p class="warn"><b>مهم:</b> اپ مه حذفوه، د Safari ویب‌سایټ ډاټا مه پاکوه او د معلوماتو د بېرته لیکلو تڼۍ مه کاروه. دا راپور یوازې د جدولونو اصلي ځای معلوموي.</p>
+<button id="run">د معلوماتو جوړښت وپلټه</button>
+<div id="status" class="status">تر اوسه راپور نه دی جوړ شوی.</div>
+<div id="out"></div>
+<p class="muted">راپور کې یوازې د فیلډونو نومونه، د جدولونو شمېر او د هغوی د ځای مسیر ښکاري؛ د مشتریانو نومونه، ټیلیفونونه او شخصي معلومات نه ښکاره کېږي.</p>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+function decodeStoredDB(stored){
+ if(!stored||!stored.startsWith("SSZ1"))return stored;
+ const codes=[];for(let i=4;i+1<stored.length;i+=2)codes.push(stored.charCodeAt(i)*65536+stored.charCodeAt(i+1));
+ if(!codes.length)return "";
+ const dict=new Array(65536);for(let i=0;i<65536;i++)dict[i]=String.fromCharCode(i);
+ let next=65536,w=dict[codes[0]],result=w;
+ for(let i=1;i<codes.length;i++){const code=codes[i],entry=code<next?dict[code]:(code===next?w+w.charAt(0):null);if(entry===null||entry===undefined)throw Error("د کمپرس شوو معلوماتو خلاصول ناکام شول");result+=entry;dict[next++]=w+entry.charAt(0);w=entry;}
+ return result;
+}
+const targets=new Set(["products","customers","sales","purchases","expenses","payments","suppliers","customerpayments","sarafaccounts","saraftransactions","deletedsales","stockadjustments","archives","purchaseexpensedebts"]);
+function safeKeys(x){try{return Object.keys(x).slice(0,80)}catch(e){return []}}
+function inspect(root){
+ const found=[],objects=[],seen=new WeakSet();let visited=0;
+ function walk(x,path,depth){
+  if(!x||typeof x!=="object"||seen.has(x)||depth>12||visited>30000)return;
+  seen.add(x);visited++;
+  if(!Array.isArray(x)){
+   if(depth===0)objects.push({path:path||"(root)",keys:safeKeys(x)});
+   for(const k of safeKeys(x)){
+    const v=x[k],p=path?path+"."+k:k;
+    if(Array.isArray(v)){
+     const sample=v.find(z=>z&&typeof z==="object"&&!Array.isArray(z));
+     found.push({path:p,key:k,count:v.length,target:targets.has(k.toLowerCase()),sampleKeys:sample?safeKeys(sample):[]});
+    }else if(v&&typeof v==="object")walk(v,p,depth+1);
+   }
+  }else{
+   const sample=x.find(z=>z&&typeof z==="object"&&!Array.isArray(z));
+   if(sample)walk(sample,path+"[0]",depth+1);
+  }
+ }
+ walk(root,"",0);
+ return {found,rootKeys:safeKeys(root),visited};
+}
+function render(){
+ const status=$("status"),out=$("out");out.replaceChildren();
+ try{
+  const key="SHAHEEN_STORE_NEW_V1";let stored=localStorage.getItem(key);
+  if(stored===null)throw Error("په همدې Safari او ادرس کې SHAHEEN_STORE_NEW_V1 ونه موندل شو. اپ مه پاکوه.");
+  const raw=decodeStoredDB(stored);let db;
+  try{db=JSON.parse(raw)}catch(e){throw Error("ذخیره ولوستل شوه، خو JSON یې سم نه شو تجزیه کېدای: "+e.message)}
+  const info=inspect(db),card=document.createElement("section");card.className="card";
+  function line(label,value){const d=document.createElement("div");d.className="line";const a=document.createElement("span"),b=document.createElement("span");a.textContent=label;b.className="num";b.textContent=String(value);d.append(a,b);card.appendChild(d)}
+  const h=document.createElement("h3");h.textContent="د ذخیرې عمومي جوړښت";card.appendChild(h);
+  line("ذخیره لوستل شوې","هو");line("اصلي اوږدوالی",raw.length+" توري");line("د اصلي پوړ ډول",Array.isArray(db)?"Array":typeof db);line("اصلي پوړ فیلډونه",info.rootKeys.join(", ")||"نه شته");line("کتل شوي څیزونه",info.visited);
+  out.appendChild(card);
+  const title=document.createElement("h3");title.textContent="موندل شوي جدولونه او د هغوی مسیرونه";out.appendChild(title);
+  const report={format:"shaheen-store-structure-diagnostic-v1",createdAt:new Date().toISOString(),storageKey:key,rawLength:raw.length,rootType:Array.isArray(db)?"array":typeof db,rootKeys:info.rootKeys,visitedObjects:info.visited,arrays:info.found.map(a=>({path:a.path,count:a.count,targetTable:a.target,fieldNames:a.sampleKeys}))};
+  if(!info.found.length){const p=document.createElement("p");p.textContent="په ذخیره کې هېڅ Array ونه موندل شو. لاندې د اصلي پوړ فیلډونه وګوره.";out.appendChild(p)}
+  info.found.sort((a,b)=>(b.target-a.target)||a.path.localeCompare(b.path)).forEach(a=>{
+   const c=document.createElement("section");c.className="card";
+   const b=document.createElement("b");b.textContent=(a.target?"د حساب احتمالي جدول: ":"نور جدول: ")+a.path;c.appendChild(b);
+   const n=document.createElement("div");n.className="line";n.textContent="د ریکارډونو شمېر: "+a.count;c.appendChild(n);
+   const f=document.createElement("div");f.className="muted";f.textContent="د لومړي ریکارډ فیلډونه: "+(a.sampleKeys.join(", ")||"تش یا ساده ارزښتونه");c.appendChild(f);out.appendChild(c);
+  });
+  const pre=document.createElement("pre");pre.textContent=JSON.stringify(report,null,2);pre.id="reportText";out.appendChild(pre);
+  status.textContent="تشخیص بشپړ شو. ذخیره یوازې ولوستل شوه؛ هېڅ معلومات نه دي بدل شوي.";
+ }catch(e){status.textContent="تشخیص ناکام شو: "+(e&&e.message?e.message:String(e))+". هېڅ معلومات نه دي بدل شوي."}
+}
+$("run").addEventListener("click",render);
+})();
+</script></main></body></html>
