@@ -3367,7 +3367,7 @@ function closeProductFormPage(){show("products");}
 <section id="customers" class="hidden">
  <div class="panel customer-search-top"><input id="customerSearch" placeholder="🔍 د مشتری نوم یا شمېره ولټوه"></div>
  <div class="customer-top"><div><small>Dukan Pro</small><h3>شاهین فروشگاه</h3></div><span>فارسي</span></div>
- <div class="customer-addbar"><button class="primary" onclick="toggleCustomerForm()">＋</button><b>مشتریان او پورونه</b><button type="button" class="gray" onclick="runStorageDiagnostic()">🔎 تشخیص</button></div>
+ <div class="customer-addbar"><button class="primary" onclick="toggleCustomerForm()">＋</button><b>مشتریان او پورونه</b><button type="button" class="gray" onclick="runStorageDiagnostic()">🔎 تشخیص</button><button type="button" class="gray" onclick="runDeepStorageDiagnostic()">🔎 ژور تشخیص</button></div>
  <div class="customer-summary">
   <div><small>اوسني مشتریان</small><b id="activeCustomerDebt">0 AFN</b></div>
   <div><small>زاړه پوروړي</small><b id="oldCustomerDebt">0 AFN</b></div>
@@ -3695,6 +3695,63 @@ if(!db.settings.sarafDeletedHistoryCashCorrectionV1){
 
 
 function saveDB(){writeStoredDB(db)}
+async function runDeepStorageDiagnostic(){
+ const report=[];
+ report.push("ژور خوندي تشخیص — یوازې لوستل؛ هېڅ معلومات نه بدلوي");
+ report.push("اوسنی ادرس: "+location.href);
+ report.push("اصلي ذخیره: "+DB_KEY);
+ try{
+  const names=Object.keys(sessionStorage);
+  report.push("\\nSessionStorage کیلي: "+(names.length?names.join(", "):"هیڅ"));
+ }catch(e){report.push("\\nSessionStorage: د لوستلو اجازه نشته");}
+ try{
+  if(indexedDB && typeof indexedDB.databases==="function"){
+   const dbs=await indexedDB.databases();
+   report.push("\\nIndexedDB ډیټابېسونه: "+dbs.length);
+   for(const info of dbs){
+    if(!info.name)continue;
+    try{
+     const dbi=await new Promise((resolve,reject)=>{
+      const req=indexedDB.open(info.name);
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error||new Error("open failed"));
+      req.onblocked=()=>reject(new Error("blocked"));
+     });
+     const stores=[...dbi.objectStoreNames];
+     const counts=[];
+     if(stores.length){
+      const tx=dbi.transaction(stores,"readonly");
+      await Promise.all(stores.map(name=>new Promise(resolve=>{
+       const q=tx.objectStore(name).count();
+       q.onsuccess=()=>resolve(name+"="+q.result);
+       q.onerror=()=>resolve(name+"=د شمېر تېروتنه");
+      })));
+      counts.push(...await Promise.all(stores.map(name=>new Promise(resolve=>{
+       const q=tx.objectStore(name).count();
+       q.onsuccess=()=>resolve(name+"="+q.result);
+       q.onerror=()=>resolve(name+"=؟");
+      }))));
+     }
+     report.push(" • "+info.name+"؛ زېرمتونونه: "+(stores.join(", ")||"هیڅ")+"؛ شمېر: "+(counts.join(" | ")||"0"));
+     dbi.close();
+    }catch(e){report.push(" • "+info.name+"؛ لوستل ونه شول: "+String(e.message||e));}
+   }
+  }else report.push("\\nIndexedDB: د ډیټابېسونو د نومونو لوستل په دې براوزر کې نه ملاتړ کېږي.");
+ }catch(e){report.push("\\nIndexedDB تېروتنه: "+String(e.message||e));}
+ try{
+  if("caches" in window){
+   const cacheNames=await caches.keys();
+   report.push("\\nOffline Cache نومونه: "+(cacheNames.join(", ")||"هیڅ"));
+  }else report.push("\\nOffline Cache API نشته.");
+ }catch(e){report.push("\\nCache لوستل ونه شول: "+String(e.message||e));}
+ try{
+  if(navigator.storage&&navigator.storage.estimate){
+   const est=await navigator.storage.estimate();
+   report.push("\\nد براوزر ذخیرې کارونه: "+(est.usage??"؟")+" bytes؛ حد: "+(est.quota??"؟")+" bytes");
+  }
+ }catch(e){report.push("\\nد ذخیرې اندازه ونه لوستل شوه.");}
+ alert(report.join("\\n"));
+}
 function runStorageDiagnostic(){
  const keys=[];
  for(let i=0;i<localStorage.length;i++){
