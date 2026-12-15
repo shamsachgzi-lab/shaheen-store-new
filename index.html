@@ -3647,8 +3647,17 @@ function writeStoredDB(data){
  const check=localStorage.getItem(DB_KEY);
  if(!check||decodeStoredDB(check)!==raw)throw new Error("د معلوماتو د خوندي کولو تایید ناکام شو");
 }
+// د اصلي ذخیرې د لوستلو ناکامي باید هېڅکله د تش DB په جوړولو او د پخوانیو معلوماتو په لیکلو بدله نه شي.
+const storedDBValue=localStorage.getItem(DB_KEY);
 let db;
-try{db=JSON.parse(decodeStoredDB(localStorage.getItem(DB_KEY)||"null"))}catch(e){db=null}
+try{
+ db=JSON.parse(decodeStoredDB(storedDBValue||"null"));
+ if(storedDBValue && (!db || typeof db!=="object" || Array.isArray(db))) throw new Error("د خوندي معلوماتو جوړښت ناسم دی");
+}catch(e){
+ console.error("Shaheen Store: stored database could not be read; original data was left untouched.",e);
+ alert("د شاهین فروشگاه خوندي معلومات سم نه لوستل کېږي. د معلوماتو د ساتنې لپاره اپلیکیشن ودرول شو. مهرباني وکړئ ذخیره مه پاکوئ او بیک‌اپ مه راګرځوئ؛ له ملاتړ سره اړیکه ونیسئ.");
+ throw new Error("د معلوماتو لوستل ناکام شول؛ د خالي حساب جوړول منع شول.");
+}
 // خوندي مهاجرت: که نوې ذخیره تشه وي، پخوانۍ Dukan Pro ذخیره ولوله؛
  // پخوانۍ ذخیره مه حذفوه او مه یې بدلوه.
 try{
