@@ -19,6 +19,15 @@
 </main>
 <script>
 (function(){
+ function decodeStoredDB(stored){
+  if(!stored||!stored.startsWith("SSZ1"))return stored;
+  const codes=[];for(let i=4;i+1<stored.length;i+=2)codes.push(stored.charCodeAt(i)*65536+stored.charCodeAt(i+1));
+  if(!codes.length)return "";
+  const dict=new Array(65536);for(let i=0;i<65536;i++)dict[i]=String.fromCharCode(i);
+  let next=65536,w=dict[codes[0]],out=w;
+  for(let i=1;i<codes.length;i++){const code=codes[i],entry=code<next?dict[code]:(code===next?w+w.charAt(0):null);if(entry===null||entry===undefined)throw new Error("د ذخیرې معلومات سم نه دي");out+=entry;dict[next++]=w+entry.charAt(0);w=entry;}
+  return out;
+ }
  const status=document.getElementById("status"),parts=document.getElementById("parts"),btn=document.getElementById("read"),download=document.getElementById("download");let exportText="";
  download.addEventListener("click",function(){
   if(!exportText){status.textContent="لومړی معلومات ولوله.";return;}
@@ -31,10 +40,10 @@
    for(let i=0;i<localStorage.length;i++){
     const key=localStorage.key(i);
     if(key!==null && /SHAHEEN|DUKAN|DUK|STORE/i.test(key)){
-     entries.push({key:key,value:localStorage.getItem(key)});
+     const stored=localStorage.getItem(key);let decoded=stored;try{decoded=decodeStoredDB(stored);}catch(e){}entries.push({key:key,value:decoded,storedValueLength:stored?stored.length:0,decoded:decoded!==stored});
     }
    }
-   const payload={format:"shaheen-store-readonly-localstorage-export-v2",createdAt:new Date().toISOString(),origin:location.origin,page:location.href,storageKeyCount:entries.length,entries:entries};
+   const payload={format:"shaheen-store-readonly-localstorage-export-v3-decoded",createdAt:new Date().toISOString(),origin:location.origin,page:location.href,storageKeyCount:entries.length,entries:entries};
    const raw=JSON.stringify(payload);
    exportText=raw;download.disabled=false;
    const chunkSize=12000,total=Math.ceil(raw.length/chunkSize);
