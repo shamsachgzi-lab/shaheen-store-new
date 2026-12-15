@@ -35,14 +35,14 @@ document.getElementById("read").addEventListener("click",function(){
    ["مشتریانو ته ورکړل شوې پیسې",payments.filter(x=>x.type==="customer_out"),"amount"]
   ];
   const card=document.createElement("section");card.className="result";
-  const h=document.createElement("h3");h.textContent="د ټولو ثبت شوو معاملاتو راپور";card.append(h);
+  const h=document.createElement("h3");h.textContent="د ټولو ثبت شوو معاملاتو راپور";card.appendChild(h);
   addRow(card,"جنسونه",fmt((db.products||[]).length));addRow(card,"مشتریان",fmt((db.customers||[]).length));addRow(card,"ټول خرڅلاو ریکارډونه",fmt(sales.length));addRow(card,"ټول پېرود ریکارډونه",fmt(purchases.length));addRow(card,"ټول مصارف",fmt(expenses.length));addRow(card,"ټولې تادیات",fmt(payments.length));
   const allDates=[...dates(sales),...dates(purchases),...dates(expenses),...dates(payments)].sort();
   addRow(card,"د معاملاتو لومړۍ نېټه",allDates[0]||"نه شته");addRow(card,"د معاملاتو وروستۍ نېټه",allDates[allDates.length-1]||"نه شته");
-  const h2=document.createElement("h3");h2.textContent="د ۲۰۲۶ د ډسمبر ۸مې څخه تر ۱۵مې پورې";card.append(h2);
+  const h2=document.createElement("h3");h2.textContent="د ۲۰۲۶ د ډسمبر ۸مې څخه تر ۱۵مې پورې";card.appendChild(h2);
   for(const [label,arr,key] of groups){const subset=inWindow(arr);addRow(card,label+" — شمېر",fmt(subset.length));addRow(label+" — مجموعه (AFN)",fmt(sum(subset,key)));}
   addRow(card,"د مشتریانو اوسنی پور (AFN)",fmt(sum(db.customers||[],"debt")));
-  out.append(card);
+  out.appendChild(card);
   status.textContent="راپور جوړ شو. ذخیره یوازې ولوستل شوه؛ هېڅ معلومات نه دي بدل شوي.";
  }catch(e){status.textContent="راپور جوړ نه شو: "+(e&&e.message||e)+". هېڅ معلومات نه دي بدل شوي.";}
 });
