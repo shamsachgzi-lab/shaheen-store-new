@@ -18,7 +18,7 @@ function decodeStoredDB(stored){
 }
 const fmt=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
 const dates=a=>a.map(x=>String(x.date||"").slice(0,10)).filter(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x)).sort();
-function addRow(parent,label,value){const d=document.createElement("div");d.className="row";const a=document.createElement("span");a.textContent=label;const b=document.createElement("span");b.className="num";b.textContent=value;d.append(a,b);parent.append(d);}
+function addRow(parent,label,value){const d=document.createElement("div");d.className="row";const a=document.createElement("span");a.textContent=label;const b=document.createElement("span");b.className="num";b.textContent=value;d.appendChild(a);d.appendChild(b);parent.appendChild(d);}
 document.getElementById("read").addEventListener("click",function(){
  const status=document.getElementById("status"),out=document.getElementById("report");out.replaceChildren();
  try{
