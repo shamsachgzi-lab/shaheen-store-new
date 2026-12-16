@@ -3643,10 +3643,30 @@ function decodeStoredDB(stored){
 }
 let STORAGE_LOAD_ERROR=null;
 let STORAGE_RECOVERY_ALLOWED=false;
+const LAST_GOOD_DB_KEY=DB_KEY+"_LAST_GOOD";
+function countDBRecords(value){
+ if(!value||typeof value!=="object")return 0;
+ return ["products","customers","sales","purchases","expenses","payments","customerPayments","supplierPayments","suppliers","sarafTransactions","sarafAccounts","stockAdjustments"].reduce((n,k)=>n+(Array.isArray(value[k])?value[k].length:0),0);
+}
 function writeStoredDB(data){
  if(STORAGE_LOAD_ERROR&&!STORAGE_RECOVERY_ALLOWED)throw new Error("اصلي ذخیره سمه نه ده لوستل شوې؛ د معلوماتو د ساتنې لپاره لیکل بند دي. لومړی بشپړ Backup بېرته نصب کړه.");
- const raw=typeof data==="string"?data:JSON.stringify(data),packed=encodeStoredDB(raw);
- // localStorage.setItem اټومي دی: که ځای/ذخیره ناکامه وي، پخوانی ارزښت نه بدلوي.
+ const raw=typeof data==="string"?data:JSON.stringify(data);
+ const candidate=JSON.parse(raw);
+ const currentPacked=localStorage.getItem(DB_KEY);
+ if(currentPacked){
+  try{
+   const current=JSON.parse(decodeStoredDB(currentPacked));
+   if(countDBRecords(current)>0&&countDBRecords(candidate)===0&&!STORAGE_RECOVERY_ALLOWED)
+    throw new Error("د معلوماتو د ساتنې بندیز: اپلیکیشن هڅه وکړه چې ټول حسابونه په تشو معلوماتو بدل کړي. پخواني حسابونه خوندي دي؛ هېڅ بدلون ونه شو.");
+   // د وروستي باوري حالت کاپي د اصلي ذخیرې تر بدلولو مخکې ساتل کېږي.
+   if(countDBRecords(current)>0)localStorage.setItem(LAST_GOOD_DB_KEY,currentPacked);
+  }catch(e){
+   if(String(e&&e.message||e).includes("د معلوماتو د ساتنې بندیز"))throw e;
+   if(!STORAGE_RECOVERY_ALLOWED)throw new Error("اوسنۍ ذخیره تایید نه شوه؛ د معلوماتو د ساتنې لپاره لیکل بند شول.");
+  }
+ }
+ const packed=encodeStoredDB(raw);
+ if(decodeStoredDB(packed)!==raw)throw new Error("د معلوماتو د کوډ تایید ناکام شو؛ پخواني حسابونه خوندي دي.");
  localStorage.setItem(DB_KEY,packed);
  const check=localStorage.getItem(DB_KEY);
  if(!check||decodeStoredDB(check)!==raw)throw new Error("د معلوماتو د خوندي کولو تایید ناکام شو");
@@ -3654,11 +3674,28 @@ function writeStoredDB(data){
 let db;
 try{
  const stored=localStorage.getItem(DB_KEY);
- db=JSON.parse(decodeStoredDB(stored===null?"null":stored));
+ if(stored!==null){
+  try{db=JSON.parse(decodeStoredDB(stored));}
+  catch(mainError){
+   const lastGood=localStorage.getItem(LAST_GOOD_DB_KEY);
+   if(!lastGood)throw mainError;
+   const recovered=JSON.parse(decodeStoredDB(lastGood));
+   if(!recovered||typeof recovered!=="object"||countDBRecords(recovered)===0)throw mainError;
+   db=recovered;
+   localStorage.setItem(DB_KEY,lastGood);
+   console.warn("Shaheen Store: recovered the last verified database snapshot.");
+  }
+ }else{
+  const lastGood=localStorage.getItem(LAST_GOOD_DB_KEY);
+  if(!lastGood)throw new Error("اصلي ذخیره ورکه ده؛ د حسابونو د خوندیتوب لپاره نوی تش حساب نه جوړېږي.");
+  db=JSON.parse(decodeStoredDB(lastGood));
+  if(!db||typeof db!=="object"||countDBRecords(db)===0)throw new Error("وروستۍ خوندي کاپي باوري نه ده");
+  localStorage.setItem(DB_KEY,lastGood);
+ }
 }catch(e){
  STORAGE_LOAD_ERROR=e;
  db=null;
- console.error("Shaheen Store: original database could not be decoded; writes are locked to protect user data.",e);
+ console.error("Shaheen Store: database load failed; writes are locked to protect user data.",e);
 }
 // خوندي مهاجرت: که نوې ذخیره تشه وي، پخوانۍ Dukan Pro ذخیره ولوله؛
  // پخوانۍ ذخیره مه حذفوه او مه یې بدلوه.
@@ -7246,10 +7283,18 @@ function showArchiveReport(id){
  };
 })();
 
-/* د اپلیکیشن پیل */
-refreshAll();
-watchJalaliDatePickers();
-saveDB();
+/* د اپلیکیشن پیل — د خرابې/ورکې ذخیرې پر مهال د صفر حسابونو کارول بند دي */
+if(STORAGE_LOAD_ERROR){
+ const lock=document.createElement("div");
+ lock.id="shaheen-storage-protection-screen";
+ lock.style.cssText="position:fixed;inset:0;z-index:999999;background:#f1f5fb;color:#172033;padding:28px 18px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Arial,Tahoma,sans-serif";
+ lock.innerHTML='<div style="max-width:520px;background:#fff;border:2px solid #dc4545;border-radius:18px;padding:22px;box-shadow:0 8px 30px #17203320"><div style="font-size:38px">🛡️</div><h2 style="color:#b42318">د حسابونو د خوندیتوب بند</h2><p style="line-height:2">د اپلیکیشن اصلي معلومات سم ونه لوستل شول. د دې لپاره چې حسابونه صفر یا بدل نه شي، د کار کولو او ذخیره کولو اجازه بنده شوې ده.</p><p style="line-height:2">هیڅ نوی حساب مه جوړوه او معلومات مه داخلوه. له خوندي بیک‌اپ څخه بشپړ Restore وکړه یا له مرستې سره اړیکه ونیسه.</p><button onclick="location.reload()" style="background:#1769d2;color:white;padding:12px 18px;border-radius:10px">بیا هڅه وکړه</button></div>';
+ document.body.appendChild(lock);
+}else{
+ refreshAll();
+ watchJalaliDatePickers();
+ saveDB();
+}
 </script>
 <script>
 /* د آفلاین کار لپاره Service Worker ثبتول */
