@@ -3689,7 +3689,7 @@ if(!db.settings.shopName)db.settings.shopName="شاهین فروشگاه";
 if(!db.settings.sarafDeletedHistoryCashCorrectionV1){
  db.cash=Number(db.cash||0)-53680;
  db.settings.sarafDeletedHistoryCashCorrectionV1=true;
- localStorage.setItem(DB_KEY,JSON.stringify(db));
+ writeStoredDB(db);
 }
 
 
