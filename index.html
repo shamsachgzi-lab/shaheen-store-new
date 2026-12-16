@@ -3641,14 +3641,25 @@ function decodeStoredDB(stored){
  for(let i=1;i<codes.length;i++){const code=codes[i],entry=code<next?dict[code]:(code===next?w+w.charAt(0):null);if(entry===null||entry===undefined)throw new Error("د ذخیرې معلومات سم نه دي");out+=entry;dict[next++]=w+entry.charAt(0);w=entry;}
  return out;
 }
+let STORAGE_LOAD_ERROR=null;
+let STORAGE_RECOVERY_ALLOWED=false;
 function writeStoredDB(data){
+ if(STORAGE_LOAD_ERROR&&!STORAGE_RECOVERY_ALLOWED)throw new Error("اصلي ذخیره سمه نه ده لوستل شوې؛ د معلوماتو د ساتنې لپاره لیکل بند دي. لومړی بشپړ Backup بېرته نصب کړه.");
  const raw=typeof data==="string"?data:JSON.stringify(data),packed=encodeStoredDB(raw);
+ // localStorage.setItem اټومي دی: که ځای/ذخیره ناکامه وي، پخوانی ارزښت نه بدلوي.
  localStorage.setItem(DB_KEY,packed);
  const check=localStorage.getItem(DB_KEY);
  if(!check||decodeStoredDB(check)!==raw)throw new Error("د معلوماتو د خوندي کولو تایید ناکام شو");
 }
 let db;
-try{db=JSON.parse(decodeStoredDB(localStorage.getItem(DB_KEY)||"null"))}catch(e){db=null}
+try{
+ const stored=localStorage.getItem(DB_KEY);
+ db=JSON.parse(decodeStoredDB(stored===null?"null":stored));
+}catch(e){
+ STORAGE_LOAD_ERROR=e;
+ db=null;
+ console.error("Shaheen Store: original database could not be decoded; writes are locked to protect user data.",e);
+}
 // خوندي مهاجرت: که نوې ذخیره تشه وي، پخوانۍ Dukan Pro ذخیره ولوله؛
  // پخوانۍ ذخیره مه حذفوه او مه یې بدلوه.
 try{
@@ -3686,11 +3697,7 @@ if(!db.settings.shopName)db.settings.shopName="شاهین فروشگاه";
 /* د حذف شوې 2026-11-25 صرافۍ د 8 معاملاتو د صندوقي اغېز یو ځل اصلاح:
    deposit 73,000 AFN صندوق ته بېرته زیات کړي وو؛ borrow او withdraw ټول 19,320 AFN کم کړي وو.
    خالص ناسم زیاتوالی 53,680 AFN و. */
-if(!db.settings.sarafDeletedHistoryCashCorrectionV1){
- db.cash=Number(db.cash||0)-53680;
- db.settings.sarafDeletedHistoryCashCorrectionV1=true;
- writeStoredDB(db);
-}
+// د صندوق اتوماتیک اصلاح بنده شوه؛ د بیک‌اپ نغدې پیسې باید په خپله هېڅکله بدلې نه شي.
 
 
 
@@ -6819,6 +6826,7 @@ function backupData(){
  }catch(e){alert("Backup جوړ نه شو: "+e.message)}
 }
 function restoreData(mergeOnly=false){
+ if(STORAGE_LOAD_ERROR&&mergeOnly)return alert("د اصلي ذخیرې د لوستلو ستونزه ده. د معلوماتو د ساتنې لپاره یوازې بشپړ Backup بېرته نصب کړه؛ خوندي یوځای کول بند دي.");
  const input=document.getElementById("restoreFile");
  if(!input.files||!input.files[0])return alert("لومړی JSON فایل انتخاب کړه");
  // د خوندي یوځای کولو په حالت کې اوسني معلومات نه بدلېږي؛ یوازې ورکې جنسونه او مشتریان ورزیاتېږي.
@@ -7031,7 +7039,12 @@ function restoreData(mergeOnly=false){
     return;
    }
    if(!confirm("Backup تایید شو. د نوي شاهین فروشگاه اوسني معلومات به د دې بیک‌اف په معلوماتو بدل شي. مخکېنی Backup دې خوندي کړی؟"))return;
-   db=restored;saveDB();refreshAll();alert("Backup په بریالیتوب بېرته راوګرځول شو.");
+   db=restored;
+   STORAGE_RECOVERY_ALLOWED=true;
+   saveDB();
+   STORAGE_LOAD_ERROR=null;
+   STORAGE_RECOVERY_ALLOWED=false;
+   refreshAll();alert("Backup په بریالیتوب بېرته راوګرځول شو.");
   }catch(e){alert("فایل سم نه دی: "+e.message)}
  };
  reader.onerror=()=>alert("فایل نه لوستل کېږي");
