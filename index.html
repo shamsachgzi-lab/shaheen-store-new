@@ -3692,6 +3692,18 @@ try{
   if(!db||typeof db!=="object"||countDBRecords(db)===0)throw new Error("وروستۍ خوندي کاپي باوري نه ده");
   localStorage.setItem(DB_KEY,lastGood);
  }
+ // که اصلي ذخیره د لوستلو وړ وي خو تشه وي، د پرونۍ وروستۍ سالمې کاپۍ بېرته راګرځول.
+ if(db&&typeof db==="object"&&countDBRecords(db)===0){
+  const lastGood=localStorage.getItem(LAST_GOOD_DB_KEY);
+  if(lastGood){
+   const recovered=JSON.parse(decodeStoredDB(lastGood));
+   if(recovered&&typeof recovered==="object"&&countDBRecords(recovered)>0){
+    db=recovered;
+    localStorage.setItem(DB_KEY,lastGood);
+    console.warn("Shaheen Store: restored the last good database because the current database was empty.");
+   }
+  }
+ }
 }catch(e){
  STORAGE_LOAD_ERROR=e;
  db=null;
