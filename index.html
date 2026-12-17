@@ -3756,6 +3756,23 @@ async function runDeepStorageDiagnostic(){
  report.push("ژور خوندي تشخیص — یوازې لوستل؛ هېڅ معلومات نه بدلوي");
  report.push("اوسنی ادرس: "+location.href);
  report.push("اصلي ذخیره: "+DB_KEY);
+ // یوازې لوستل: د اصلي او وروستي خوندي شوي حسابي فایل اندازه او د ریکارډونو شمېر.
+ try{
+  const keys=Object.keys(localStorage);
+  report.push("\\nد حسابونو اړوند محلي کیلي: "+(keys.filter(k=>k===DB_KEY||k===LAST_GOOD_DB_KEY||k===LEGACY_DB_KEY).join(", ")||"نه شته"));
+  for(const key of [DB_KEY,LAST_GOOD_DB_KEY,LEGACY_DB_KEY]){
+   const packed=localStorage.getItem(key);
+   if(packed===null){report.push("\\n"+key+": نشته");continue;}
+   report.push("\\n"+key+"؛ د ذخیرې اندازه: "+packed.length+" توري");
+   try{
+    const parsed=JSON.parse(decodeStoredDB(packed));
+    const root=parsed?.database&&typeof parsed.database==="object"?parsed.database:parsed;
+    const fields=["products","customers","sales","purchases","expenses","payments","customerPayments","supplierPayments","suppliers","sarafTransactions","sarafAccounts","stockAdjustments"];
+    report.push("  معلومات: "+fields.map(k=>k+"="+(Array.isArray(root?.[k])?root[k].length:0)).join(" | "));
+    report.push("  ټول ریکارډونه: "+countDBRecords(root));
+   }catch(e){report.push("  د معلوماتو لوستل ناکام: "+String(e?.message||e));}
+  }
+ }catch(e){report.push("\\nمحلي ذخیره ونه لوستل شوه: "+String(e?.message||e));}
  try{
   const names=Object.keys(sessionStorage);
   report.push("\\nSessionStorage کیلي: "+(names.length?names.join(", "):"هیڅ"));
