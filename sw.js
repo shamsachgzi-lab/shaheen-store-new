@@ -1,4 +1,4 @@
-const CACHE_NAME = "shaheen-store-v17";
+const CACHE_NAME = "shaheen-store-v18";
 const CORE_FILES = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
@@ -28,17 +28,26 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match("./index.html"))
-    );
+    event.respondWith((async () => {
+      const cachedPage = await caches.match("./index.html");
+
+      const networkUpdate = fetch(request).then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          return caches.open(CACHE_NAME)
+            .then(cache => cache.put("./index.html", copy))
+            .then(() => response);
+        }
+        return response;
+      });
+
+      if (cachedPage) {
+        event.waitUntil(networkUpdate.then(() => undefined).catch(() => undefined));
+        return cachedPage;
+      }
+
+      return networkUpdate.catch(() => caches.match("./index.html"));
+    })());
     return;
   }
 
