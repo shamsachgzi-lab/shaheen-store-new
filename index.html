@@ -3198,7 +3198,6 @@ function closeProductFormPage(){show("products");}
   <button class="shortcut" onclick="show('customers')"><b class="shortcut-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5A4.5 4.5 0 0 1 7 14h4a4.5 4.5 0 0 1 4.5 4.5V20M16 4.8a3.5 3.5 0 0 1 0 6.4M17 14h1a4 4 0 0 1 4 4v2"/></svg></b><span>مشتریان</span></button>
   <button class="shortcut" onclick="show('suppliers')"><b class="shortcut-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V5l9-3 9 3v16M3 8h18M8 21v-6h8v6M7 11h2m6 0h2"/></svg></b><span>تامین کوونکي</span></button>
   <button class="shortcut" onclick="show('reports')"><b class="shortcut-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/><path d="M16 6h4v4"/></svg></b><span>راپورونه</span></button>
-  <button class="shortcut" onclick="show('smartManager');renderSmartManager()"><b class="shortcut-icon">🧠</b><span>هوښیار مدیر</span></button>
   <button class="shortcut" onclick="show('expenses')"><b class="shortcut-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h3m7-10V3"/></svg></b><span>مصارف</span></button>
   <button class="shortcut" onclick="makeDailyReport()"><b class="shortcut-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h3m-3 3h6"/></svg></b><span>ورځنی راپور</span></button>
   <button class="shortcut" onclick="show('capitalPage',this);renderCapitalPage()"><b class="shortcut-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.5-1.5-3-1.5-1.7 0-2.8.8-2.8 2s1.1 1.8 2.8 2 2.8.8 2.8 2-1.1 2-2.8 2c-1.4 0-2.5-.5-3-1.5M12 6v12"/></svg></b><span>پانګه</span></button>
@@ -3529,16 +3528,6 @@ function closeProductFormPage(){show("products");}
  <div class="reports-block reports-archive-block"><div class="reports-block-title"><div><small>SAVED REPORTS</small><h4>🗂 میاشتني خوندي شوي راپورونه</h4></div><span>🗃️</span></div>
  <label for="archiveMonth">میاشت انتخاب کړه</label><div class="reports-archive-action"><input type="month" id="archiveMonth"><button class="gray" onclick="archiveMonth()">＋ راپور خوندي کړه</button></div><div id="archiveList"></div></div>
  <div id="reportContent" class="reports-result"></div>
-</section>
-
-<section id="smartManager" class="hidden">
- <div class="reports-hero"><div><span class="reports-kicker">SHAHEEN STORE · SMART MANAGER</span><h3>🧠 د شاهین فروشگاه هوښیار مدیر</h3><p>د تېرو ۳۰ ورځو د خرڅلاو او اوسني ګدام له مخې د فرمایش وړاندیزونه</p></div><div class="reports-hero-icon">📦</div></div>
- <div class="panel" style="margin:12px 0"><b>📌 د مدیر لنډیز</b><div id="smartSummary" style="margin-top:10px">راپور چمتو کېږي...</div><p style="font-size:12px;color:#64748b;margin-top:10px">دا وړاندوینه د ثبت شوو خرڅلاو له مخې اټکل دی؛ د بازار د راتلونکو بدلونونو تضمین نه کوي. یوازې لوستل کوي او حسابونه نه بدلوي.</p></div>
- <div class="panel" style="margin:12px 0"><b>🛒 د بیا فرمایش وړ جنسونه</b><div id="smartOrderList" style="margin-top:8px">راپور چمتو کېږي...</div></div>
- <div class="panel" style="margin:12px 0"><b>🔥 ډېر خرڅېدونکي جنسونه — ۳۰ ورځې</b><div id="smartBestList" style="margin-top:8px">راپور چمتو کېږي...</div></div>
- <div class="panel" style="margin:12px 0"><b>🐢 ورو خرڅېدونکي / ولاړ جنسونه</b><div id="smartSlowList" style="margin-top:8px">راپور چمتو کېږي...</div></div>
- <div class="panel" style="margin:12px 0"><b>⚠️ د معلوماتو د بشپړتیا یادونه</b><div id="smartDataNotes" style="margin-top:8px;font-size:13px;color:#64748b"></div></div>
- <button type="button" class="gray" style="width:100%;margin:8px 0 20px" onclick="show('home')">⌂ بېرته کور ته</button>
 </section>
 
 <section id="capitalPage" class="hidden">
@@ -6576,28 +6565,6 @@ function updateDashboard(){
  renderLowStock();
 }
 
-function renderSmartManager(){
- const products=Array.isArray(db.products)?db.products:[];
- const sales=Array.isArray(db.sales)?db.sales:[];
- const now=new Date();now.setHours(23,59,59,999);
- const from=new Date(now);from.setDate(from.getDate()-29);from.setHours(0,0,0,0);
- const dateOf=x=>{const raw=String(x?.date||"").slice(0,10);const d=new Date(raw+"T12:00:00");return Number.isFinite(d.getTime())?d:null;};
- const stockQty=x=>{const n=Number(x?.stockQty);if(Number.isFinite(n)&&n>=0)return n;return Math.max(0,(Number(x?.qty??x?.quantity)||0)*(Number(x?.unitFactor)||1));};
- const sold=new Map();
- sales.forEach(s=>{const d=dateOf(s),id=String(s.productId||"");if(d&&d>=from&&d<=now&&id)sold.set(id,(sold.get(id)||0)+stockQty(s));});
- const rows=products.map(p=>{const id=String(p.id),qty=Math.max(0,Number(p.qty)||0),s=sold.get(id)||0,avg=s/30,need=Math.max(0,Math.ceil(avg*30-qty)),min=Math.max(0,Number(p.min??5)||0);return {p,qty,s,need,min,days:avg>0?qty/avg:null};});
- const order=rows.filter(x=>x.need>0||x.qty<=x.min).sort((a,b)=>b.need-a.need||a.qty-b.qty);
- const best=rows.filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,8);
- const slow=rows.filter(x=>x.qty>0&&x.s===0).sort((a,b)=>b.qty-a.qty).slice(0,8);
- const fmt=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
- const line=x=>'<div style="padding:10px 0;border-bottom:1px solid #e8edf3"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+safe(x.p.name||"بې نومه جنس")+'</b><b>'+fmt(x.qty)+' '+safe(x.p.unit||"واحد")+'</b></div><div style="font-size:12px;color:#64748b;margin-top:4px">۳۰ ورځو کې خرڅ: '+fmt(x.s)+' · وړاندیز شوی فرمایش: '+fmt(x.need)+' · د موجودۍ اټکلي ورځې: '+(x.days===null?"معلومات نشته":fmt(x.days)+" ورځې")+'</div></div>';
- const summary=document.getElementById("smartSummary");
- if(summary)summary.innerHTML='<div class="item">د بیا فرمایش وړ جنسونه <b>'+order.length+'</b></div><div class="item">په تېرو ۳۰ ورځو کې خرڅ شوي جنسونه <b>'+rows.filter(x=>x.s>0).length+'</b></div><div class="item">ټول ثبت شوي جنسونه <b>'+products.length+'</b></div><div class="item">د ۳۰ ورځو خرڅلاو کرښې <b>'+sales.filter(s=>{const d=dateOf(s);return d&&d>=from&&d<=now;}).length+'</b></div>';
- const ob=document.getElementById("smartOrderList");if(ob)ob.innerHTML=order.length?order.slice(0,30).map(line).join(""):"<p>د ثبت شوو خرڅلاو له مخې عاجل فرمایش نه ښکاري.</p>";
- const bb=document.getElementById("smartBestList");if(bb)bb.innerHTML=best.length?best.map(line).join(""):"<p>په تېرو ۳۰ ورځو کې خرڅلاو نه دی ثبت شوی.</p>";
- const sb=document.getElementById("smartSlowList");if(sb)sb.innerHTML=slow.length?slow.map(x=>'<div style="padding:9px 0;border-bottom:1px solid #e8edf3"><b>'+safe(x.p.name||"بې نومه جنس")+'</b><div style="font-size:12px;color:#64748b">موجودي: '+fmt(x.qty)+' '+safe(x.p.unit||"واحد")+' · په ۳۰ ورځو کې خرڅلاو نه لري</div></div>').join(""):"<p>ولاړ جنس ونه موندل شو.</p>";
- const notes=document.getElementById("smartDataNotes");if(notes){const invalid=sales.filter(s=>!dateOf(s)).length;notes.textContent="راپور د "+from.toISOString().slice(0,10)+" څخه تر "+now.toISOString().slice(0,10)+" پورې د خرڅلاو پر بنسټ دی. "+(invalid?"د "+invalid+" ریکارډونو نېټه نه ده لوستل شوې. ":"د خرڅلاو نېټې د لوستلو وړ دي. ")+"د فرمایش اندازه د تېرو ۳۰ ورځو د منځني خرڅلاو له مخې د راتلونکو ۳۰ ورځو اټکل دی؛ بازار، موسم او د عرضه کوونکي د تحویل وخت هم په پام کې ونیسه.";}
-}
 function renderLowStock(){
  const low=(db.products||[]).filter(p=>Number(p.qty||0)<=Number(p.min||5));
  const q=String(value("lowStockSearch")||"").trim().toLowerCase();
