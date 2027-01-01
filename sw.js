@@ -1,5 +1,5 @@
 /* شاهین فروشگاه — د پرانیستلو لپاره خوندي آفلاین لومړیتوب */
-const CACHE_NAME = "shaheen-store-v20";
+const CACHE_NAME = "shaheen-store-v21";
 const CORE_FILES = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
@@ -30,22 +30,26 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
+    const appRoot = new URL("./", self.registration.scope);
+    const appIndex = new URL("./index.html", self.registration.scope);
+    const isAppPage =
+      url.pathname === appRoot.pathname ||
+      url.pathname === appIndex.pathname;
+
+    // نور جلا پاڼې (لکه recovery-export.html) هېڅکله د index.html په نوم مه زېرمه کوه.
+    if (!isAppPage) {
+      event.respondWith(fetch(request));
+      return;
+    }
+
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const indexURL = new URL("./index.html", self.registration.scope).href;
-
-      // د اپ اصلي پاڼه لومړی له خوندي Cache څخه پرانیزه؛
-      // انټرنېټ یوازې هغه وخت وکاروه چې خوندي پاڼه موجوده نه وي.
-      const savedPage =
-        await cache.match(indexURL) ||
-        await cache.match(request) ||
-        await caches.match(indexURL);
-
+      const savedPage = await cache.match(appIndex.href);
       if (savedPage) return savedPage;
 
       const response = await fetch(request);
       if (response && response.ok) {
-        await cache.put(indexURL, response.clone());
+        await cache.put(appIndex.href, response.clone());
       }
       return response;
     })());
