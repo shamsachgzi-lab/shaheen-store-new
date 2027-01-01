@@ -3623,6 +3623,7 @@ function closeProductFormPage(){show("products");}
 /* د Netlify غوښتنې: عمومي لټون؛ د رسید سمون، تخفیف او چاپ؛ د مشتریانو فعال او پخواني پورونه جلا؛ د پانګې محاسبه؛ د لګښتونو نېټه/ډول او ورځني، میاشتني راپورونه؛ د kg/g، بوجۍ، ټوټه، کارټن، بوتل، لیټر، پاکټ او ګلاس واحدونو بدلون؛ میاشتنی آرشیف؛ پښتو/دري؛ موبایل/کمپیوټر؛ آفلاین PWA؛ Backup/Restore. د واحدونو د بدلون سیستم، میاشتنی آرشیف، بشپړه دري ژبه او PWA لا بشپړ کار غواړي. دا نسخه د SHAHEEN_STORE_NEW_V1 ذخیره کاروي او د SHAHEEN_DUKAN_PRO_V2 زړې ذخیرې ته لاس نه وهي. */
 
 const DB_KEY="SHAHEEN_STORE_NEW_V1";
+window.__SHAHEEN_STARTUP_DIAG={coreStart:performance.now(),coreMs:null,renderMs:null};
 const LEGACY_DB_KEY="SHAHEEN_DUKAN_PRO_V2";
 function encodeStoredDB(raw){
  const dict=new Map();let next=65536,w="",codes=[];
@@ -3756,6 +3757,13 @@ async function runDeepStorageDiagnostic(){
  report.push("ژور خوندي تشخیص — یوازې لوستل؛ هېڅ معلومات نه بدلوي");
  report.push("اوسنی ادرس: "+location.href);
  report.push("اصلي ذخیره: "+DB_KEY);
+ try{
+  const nav=performance.getEntriesByType("navigation")[0];
+  if(nav)report.push("\\nد پاڼې د شبکې وختونه (ms): responseStart="+Math.round(nav.responseStart)+"؛ responseEnd="+Math.round(nav.responseEnd)+"؛ DOM="+Math.round(nav.domContentLoadedEventEnd)+"؛ load="+Math.round(nav.loadEventEnd)+"؛ transferSize="+nav.transferSize);
+  const timing=window.__SHAHEEN_STARTUP_DIAG||{};
+  report.push("د اپ د پیل وختونه (ms): core="+(timing.coreMs===null?"لا نه دی ثبت شوی":Math.round(timing.coreMs))+"؛ لومړنۍ رسمونه="+(timing.renderMs===null?"لا نه دي ثبت شوي":Math.round(timing.renderMs)));
+  report.push("Service Worker کنټرول: "+(navigator.serviceWorker?.controller?"هو":"نه"));
+ }catch(e){report.push("د پیل وختونه ونه لوستل شول: "+String(e.message||e));}
  // یوازې لوستل: د اصلي او وروستي خوندي شوي حسابي فایل اندازه او د ریکارډونو شمېر.
  try{
   const keys=Object.keys(localStorage);
@@ -7328,7 +7336,10 @@ if(STORAGE_LOAD_ERROR){
  lock.innerHTML='<div style="max-width:520px;background:#fff;border:2px solid #dc4545;border-radius:18px;padding:22px;box-shadow:0 8px 30px #17203320"><div style="font-size:38px">🛡️</div><h2 style="color:#b42318">د حسابونو د خوندیتوب بند</h2><p style="line-height:2">د اپلیکیشن اصلي معلومات سم ونه لوستل شول. د دې لپاره چې حسابونه صفر یا بدل نه شي، د کار کولو او ذخیره کولو اجازه بنده شوې ده.</p><p style="line-height:2">هیڅ نوی حساب مه جوړوه او معلومات مه داخلوه. له خوندي بیک‌اپ څخه بشپړ Restore وکړه یا له مرستې سره اړیکه ونیسه.</p><button onclick="location.reload()" style="background:#1769d2;color:white;padding:12px 18px;border-radius:10px">بیا هڅه وکړه</button></div>';
  document.body.appendChild(lock);
 }else{
+ window.__SHAHEEN_STARTUP_DIAG.coreMs=performance.now()-window.__SHAHEEN_STARTUP_DIAG.coreStart;
+ const __shaheenRenderStart=performance.now();
  refreshAll();
+ window.__SHAHEEN_STARTUP_DIAG.renderMs=performance.now()-__shaheenRenderStart;
  watchJalaliDatePickers();
  // د پرانیستلو پر مهال غیرضروري بشپړ ذخیره‌لیک مه اجرا کوه؛
  // دا کار د لوی حسابي فایل کوډ/تایید دوه ځله کوي او د iPhone پیل ورو کوي.
