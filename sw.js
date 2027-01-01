@@ -1,5 +1,5 @@
-/* شاهین فروشگاه — نسخه ۲۳: لومړی تازه پاڼه، که انټرنېټ نه وي خوندي پاڼه */
-const CACHE_NAME = "shaheen-store-v23";
+/* شاهین فروشگاه — نسخه ۲۴: خوندي پاڼه ژر ښکاره کړه، تازه نسخه شاته واخله */
+const CACHE_NAME = "shaheen-store-v24";
 const APP_INDEX = new URL("./index.html", self.registration.scope);
 const CORE_FILES = ["./index.html", "./manifest.webmanifest"];
 
@@ -15,8 +15,7 @@ self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(
-      keys
-        .filter(key => key.startsWith("shaheen-store-") && key !== CACHE_NAME)
+      keys.filter(key => key.startsWith("shaheen-store-") && key !== CACHE_NAME)
         .map(key => caches.delete(key))
     );
     await self.clients.claim();
@@ -26,36 +25,26 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
     const appRoot = new URL("./", self.registration.scope);
-    const isAppPage =
-      url.pathname === appRoot.pathname ||
-      url.pathname === APP_INDEX.pathname;
+    const isAppPage = url.pathname === appRoot.pathname || url.pathname === APP_INDEX.pathname;
+    if (!isAppPage) { event.respondWith(fetch(request)); return; }
 
-    if (!isAppPage) {
-      event.respondWith(fetch(request));
-      return;
-    }
-
-    // د اپ اصلي پاڼه لومړی له شبکې تازه اخلي؛ که شبکه نه وي، خوندي نسخه کاروي.
     event.respondWith((async () => {
-      try {
-        const response = await fetch(request, { cache: "no-store" });
-        if (response && response.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(APP_INDEX.href, response.clone());
-        }
+      const cache = await caches.open(CACHE_NAME);
+      const saved = await cache.match(APP_INDEX.href);
+      const refresh = fetch(request, { cache: "no-store" }).then(async response => {
+        if (response && response.ok) await cache.put(APP_INDEX.href, response.clone());
         return response;
-      } catch (error) {
-        const cache = await caches.open(CACHE_NAME);
-        const savedPage = await cache.match(APP_INDEX.href);
-        if (savedPage) return savedPage;
-        throw error;
+      });
+      if (saved) {
+        event.waitUntil(refresh.catch(() => {}));
+        return saved;
       }
+      return refresh;
     })());
     return;
   }
@@ -63,7 +52,6 @@ self.addEventListener("fetch", event => {
   event.respondWith((async () => {
     const cached = await caches.match(request);
     if (cached) return cached;
-
     const response = await fetch(request);
     if (response && response.ok) {
       const cache = await caches.open(CACHE_NAME);
