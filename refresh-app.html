@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>د شاهین فروشگاه خوندي تازه کول</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f4f6fa;color:#172033;margin:0;padding:24px;line-height:1.8}
+main{max-width:520px;margin:12vh auto;background:white;padding:24px;border-radius:16px}
+h2{margin-top:0}button{font:inherit;background:#123b70;color:white;border:0;border-radius:10px;padding:12px 20px}
+#status{margin:18px 0}
+</style>
+</head>
+<body><main>
+<h2>د شاهین فروشگاه تازه کول</h2>
+<p>دا پاڼه یوازې د اپ د پرانیستلو سیستم تازه کوي. د مشتریانو، خرڅلاو او حسابونو معلومات نه لولي، نه بدلوي او نه پاکوي.</p>
+<p id="status">مهرباني وکړئ لږ انتظار وکړئ…</p>
+<button id="go" hidden>بیا هڅه وکړه</button>
+</main>
+<script>
+(async()=>{
+ const status=document.getElementById("status");
+ const go=document.getElementById("go");
+ const app="./index.html?v=22";
+ try{
+  if(!("serviceWorker" in navigator)) throw new Error("Service Worker نه ملاتړ کېږي");
+  const reg=await navigator.serviceWorker.register("./sw.js?force-update=22",{scope:"./",updateViaCache:"none"});
+  await reg.update();
+  const worker=reg.installing||reg.waiting;
+  if(worker && worker.state!=="activated"){
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(resolve,12000);
+    worker.addEventListener("statechange",()=>{
+     if(worker.state==="activated"){clearTimeout(timer);resolve();}
+     if(worker.state==="redundant"){clearTimeout(timer);reject(new Error("تازه کول بشپړ نه شول"));}
+    });
+   });
+  }
+  status.textContent="تازه کول بشپړ شول؛ اصلي فروشگاه پرانیستل کېږي…";
+  setTimeout(()=>location.replace(app),900);
+ }catch(e){
+  status.textContent="تازه کول بشپړ نه شول. انټرنېټ وګورئ او بیا هڅه وکړئ.";
+  go.hidden=false;
+  go.onclick=()=>location.reload();
+ }
+})();
+</script></body></html>
