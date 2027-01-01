@@ -1,6 +1,6 @@
 /* شاهین فروشگاه — د پرانیستلو لپاره خوندي آفلاین لومړیتوب */
-const CACHE_NAME = "shaheen-store-v20";
-const CORE_FILES = ["./", "./index.html", "./manifest.webmanifest"];
+const CACHE_NAME = "shaheen-store-v21";
+const CORE_FILES = ["./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -34,8 +34,7 @@ self.addEventListener("fetch", event => {
       const cache = await caches.open(CACHE_NAME);
       const indexURL = new URL("./index.html", self.registration.scope).href;
 
-      // د اپ اصلي پاڼه لومړی له خوندي Cache څخه پرانیزه؛
-      // انټرنېټ یوازې هغه وخت وکاروه چې خوندي پاڼه موجوده نه وي.
+      // لومړی خوندي شوې اصلي پاڼه وکاروه؛ انټرنېټ یوازې د Cache د نشتوالي پر مهال.
       const savedPage =
         await cache.match(indexURL) ||
         await cache.match(request) ||
