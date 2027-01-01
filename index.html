@@ -3394,6 +3394,7 @@ function closeProductFormPage(){show("products");}
   <button id="customerTabOld" onclick="setCustomerView('old')">زاړه پوروړي</button>
   <button id="customerTabMonthly" onclick="setCustomerView('monthly')">📅 میاشتنی حساب</button>
   <button id="customerTabCredit" onclick="setCustomerView('credit')">💰 اضافه پیسې</button>
+  <button id="customerTabArchived" onclick="setCustomerView('archived')">📦 پټ شوي</button>
  </div>
  <div class="panel hidden" id="customerFormPanel">
   <div class="customer-form-head"><div><small>شاهین فروشگاه</small><h3>＋ نوی مشتری ثبت کړه</h3><p>د مشتری معلومات په دقت ولیکه</p></div><button type="button" class="gray" onclick="toggleCustomerForm()">✕ بېرته</button></div>
@@ -5436,12 +5437,26 @@ let customerView="all";
 let currentCustomerId="";
 function setCustomerView(view){
  customerView=view;
- ["all","active","old","monthly","credit"].forEach(k=>document.getElementById("customerTab"+({all:"All",active:"Active",old:"Old",monthly:"Monthly",credit:"Credit"}[k]))?.classList.toggle("selected",k===view));
+ ["all","active","old","monthly","credit","archived"].forEach(k=>document.getElementById("customerTab"+({all:"All",active:"Active",old:"Old",monthly:"Monthly",credit:"Credit",archived:"Archived"}[k]))?.classList.toggle("selected",k===view));
  renderCustomers();
 }
 function toggleCustomerForm(){const root=document.getElementById("customers"),panel=document.getElementById("customerFormPanel");if(!root||!panel)return;const opening=!root.classList.contains("customer-form-open");root.classList.remove("customer-ledger-open");root.classList.toggle("customer-form-open",opening);panel.classList.toggle("hidden",!opening);if(opening){currentCustomerId="";const y=window.scrollY;setTimeout(()=>{const el=document.getElementById("cName");if(el)el.focus({preventScroll:true});requestAnimationFrame(()=>window.scrollTo(0,y));},50);} }
+function archiveCustomerFromList(id){
+ const c=db.customers.find(x=>String(x.id)===String(id));
+ if(!c)return;
+ const restoring=c.archivedFromList===true;
+ const promptText=restoring?"دا مشتری بېرته عادي لېست ته راوګرځوې؟":"دا مشتری له عادي لېسته لرې کړې؟ د هغه ټول پورونه، خرڅلاو، ورکړې او تاریخچه به خوندي پاتې وي.";
+ if(!confirm(promptText))return;
+ const previous=c.archivedFromList;
+ if(restoring)delete c.archivedFromList;else c.archivedFromList=true;
+ try{saveDB();}catch(err){if(previous===undefined)delete c.archivedFromList;else c.archivedFromList=previous;alert("بدلون خوندي نه شو؛ د مشتری معلومات نه دي بدل شوي.");return;}
+ currentCustomerId="";
+ customerView=restoring?"all":"archived";
+ renderCustomers();
+ alert(restoring?"مشتری بېرته لېست ته راوګرځېد؛ حسابونه یې خوندي دي.":"مشتری له عادي لېسته لرې شو؛ ټول حسابونه او تاریخچه یې خوندي دي.");
+}
 function openCustomerLedger(id){
- if(!db.customers.some(x=>x.id===id))return;
+ if(!db.customers.some(x=>String(x.id)===String(id)))return;
  currentCustomerId=id;
  show("customers");
  renderCustomers();
@@ -5455,6 +5470,9 @@ function renderCustomers(){
  const customerRecords=Array.isArray(db.customers)?db.customers.filter(c=>c&&typeof c==="object"):[];
  const active=customerRecords.filter(c=>(c.type||"active")!=="old");
  const old=customerRecords.filter(c=>c.type==="old");
+ const visibleCustomerRecords=customerRecords.filter(c=>customerView==="archived"?c.archivedFromList===true:c.archivedFromList!==true);
+ const visibleActive=visibleCustomerRecords.filter(c=>(c.type||"active")!=="old");
+ const visibleOld=visibleCustomerRecords.filter(c=>c.type==="old");
  const debtOf=list=>list.reduce((n,c)=>n+Number(c?.debt||0),0);
  document.getElementById("activeCustomerDebt").textContent=money(debtOf(active));
  document.getElementById("oldCustomerDebt").textContent=money(debtOf(old));
@@ -5534,11 +5552,11 @@ function renderCustomers(){
    if(h.kind==="paid")return '<div class="item"><b>💸 '+safe(h.customer)+' — ما پیسې ورکړې</b><div>'+safe(jalaliDisplayDate(h.date))+' · <strong>'+money(h.amount)+'</strong></div>'+(h.note?'<small>'+safe(h.note)+'</small>':'')+'</div>';
    return '<div class="item"><b>🧾 '+safe(h.customer)+' · '+safe(jalaliDisplayDate(h.date))+' · رسید '+safe(h.invoice)+'</b><div>'+h.rows.map(x=>'<div>• '+safe(x.productName||"جنس")+' '+safe(x.qty)+' '+safe(unitLabel(x.unit||""))+' — '+money(x.total)+'</div>').join("")+'</div><div>ټول: '+money(h.total)+' · نغدې: '+money(h.paid)+' · پور: '+money(h.debt)+'</div></div>';
   }).join("")||"<small>له ۱ لیندۍ تر اوسه د مشتریانو معامله نه ده ثبت شوې.</small>";
-  const monthly=customerRecords.filter(c=>c.monthlyPayer===true);
- const credit=customerRecords.filter(c=>Number(c.debt)<0);
- const base=customerView==="active"?active:customerView==="old"?old:customerView==="monthly"?monthly:customerView==="credit"?credit:customerRecords;
+  const monthly=visibleCustomerRecords.filter(c=>c.monthlyPayer===true);
+ const credit=visibleCustomerRecords.filter(c=>Number(c.debt)<0);
+ const base=customerView==="archived"?visibleCustomerRecords:customerView==="active"?visibleActive:customerView==="old"?visibleOld:customerView==="monthly"?monthly:customerView==="credit"?credit:visibleCustomerRecords;
  const list=base.filter(c=>String(c.name).toLowerCase().includes(q)||String(c.father||"").toLowerCase().includes(q)||String(c.phone||"").includes(q)||String(c.village||"").toLowerCase().includes(q)||String(c.area||"").toLowerCase().includes(q));
- const titles={all:"ټول مشتریان",active:"اوسني مشتریان (چې دکان ته راځي)",old:"زاړه پوروړي",monthly:"میاشتني پیسې ورکوونکي مشتریان",credit:"اضافه پیسې لرونکي مشتریان"};
+ const titles={all:"ټول مشتریان",active:"اوسني مشتریان (چې دکان ته راځي)",old:"زاړه پوروړي",monthly:"میاشتني پیسې ورکوونکي مشتریان",credit:"اضافه پیسې لرونکي مشتریان",archived:"له لېسته لرې شوي مشتریان"};
  document.getElementById("customerListTitle").textContent=titles[customerView];
  document.getElementById("customerListCount").textContent="("+list.length+")";
  document.getElementById("customerListTotal").textContent=money(debtOf(list));
@@ -5619,6 +5637,7 @@ function renderCustomerDetail(monthFilter="",archiveId="current",historyType="al
  document.getElementById("customersList").innerHTML=`
  <div class="customer-detail">
   <button class="gray" onclick="currentCustomerId='';renderCustomers()">← د مشتریانو لېست ته بېرته</button>
+  <button type="button" class="gray" style="width:100%;margin-top:8px" onclick="archiveCustomerFromList('${safe(c.id)}')">${c.archivedFromList===true?"↩️ مشتری بېرته عادي لېست ته راوګرځوه":"📦 مشتری له لېسته لرې کړه"}</button>
   <div class="customer-detail-head">
    <small>د مشتری حساب</small><h3>${safe(c.name)}</h3>
    <div class="customer-contact">د پلار نوم: ${safe(c.father||"—")} · شمېره: ${safe(c.phone||"—")}<br>کلی: ${safe(c.village||"—")} · سیمه: ${safe(c.area||"—")}</div>
