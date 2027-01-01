@@ -1,4 +1,4 @@
-/* شاهین فروشگاه — نسخه ۲۶: خوندي پاڼه ژر ښکاره کړه، تازه نسخه شاته واخله */
+/* شاهین فروشگاه — چټک پیل: لومړی خوندي محلي پاڼه وښیه؛ په هر ځل پرانیستلو کې لوی فایل بیا له شبکې مه ښکته کوه */
 const CACHE_NAME = "shaheen-store-v26";
 const APP_INDEX = new URL("./index.html", self.registration.scope);
 const CORE_FILES = ["./index.html", "./manifest.webmanifest"];
@@ -36,15 +36,11 @@ self.addEventListener("fetch", event => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const saved = await cache.match(APP_INDEX.href);
-      const refresh = fetch(request, { cache: "no-store" }).then(async response => {
-        if (response && response.ok) await cache.put(APP_INDEX.href, response.clone());
-        return response;
-      });
-      if (saved) {
-        event.waitUntil(refresh.catch(() => {}));
-        return saved;
-      }
-      return refresh;
+      // که خوندي نسخه موجوده، هماغه سمدستي وښیه؛ هر ځل یې له انټرنېټ څخه مه تازه کوه.
+      if (saved) return saved;
+      const response = await fetch(request);
+      if (response && response.ok) await cache.put(APP_INDEX.href, response.clone());
+      return response;
     })());
     return;
   }
