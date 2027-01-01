@@ -3902,10 +3902,18 @@ function initAllJalaliDatePickers(root=document){
  });
 }
 function watchJalaliDatePickers(){
- initAllJalaliDatePickers();
  if(window.__jalaliDateObserver)return;
+ // د پیل پر مهال یوازې ښکاره پاڼه چمتو کړه؛ نورې نېټې وروسته جوړېږي.
+ const activePage=document.querySelector("main section:not(.hidden)")||document;
+ initAllJalaliDatePickers(activePage);
  window.__jalaliDateObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)initAllJalaliDatePickers(node.matches?.('input[type="date"]')?node.parentNode:node);})));
  window.__jalaliDateObserver.observe(document.body,{childList:true,subtree:true});
+ const initRemaining=()=>initAllJalaliDatePickers();
+ if(typeof window.requestIdleCallback==="function"){
+  window.requestIdleCallback(initRemaining,{timeout:2500});
+ }else{
+  window.setTimeout(initRemaining,1500);
+ }
 }
 function syncJalaliDatePicker(id){
  const input=document.getElementById(id);if(!input)return;const wrap=input.nextElementSibling;if(!wrap?.classList.contains("jalali-date-picker"))return;
