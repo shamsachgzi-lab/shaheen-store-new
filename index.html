@@ -7357,7 +7357,7 @@ if(STORAGE_LOAD_ERROR){
 /* د آفلاین کار لپاره Service Worker ثبتول */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=25", { scope: "./", updateViaCache: "none" })
+    navigator.serviceWorker.register("./sw.js?v=26", { scope: "./", updateViaCache: "none" })
       .catch(error => console.warn("Offline mode registration failed:", error));
   });
 }
@@ -9230,3 +9230,32 @@ body:has(#sales.sale-overlay:not(.hidden)) nav{
 }
 @media(max-width:360px){#sales .sale-money-row{grid-template-columns:1fr!important}#sales .sale-line-fields{gap:5px!important}}
 </style>
+
+<!-- SHAHEEN_CUSTOMER_LIST_REMOVE_BUTTON_RECOVERY_V1 -->
+<script>
+(function(){
+ function ensureCustomerListButton(){
+  try{
+   const detail=document.querySelector("#customersList .customer-detail");
+   if(!detail)return;
+   if(detail.querySelector('[data-shaheen-customer-list-remove="1"]'))return;
+   const id=typeof currentCustomerId!=="undefined"?currentCustomerId:"";
+   if(!id||typeof archiveCustomerFromList!=="function")return;
+   const c=(typeof db!=="undefined"&&Array.isArray(db.customers))?db.customers.find(x=>String(x.id)===String(id)):null;
+   if(!c)return;
+   const btn=document.createElement("button");
+   btn.type="button";btn.className="gray";
+   btn.style.cssText="width:100%;margin:8px 0";
+   btn.setAttribute("data-shaheen-customer-list-remove","1");
+   btn.textContent=c.archivedFromList===true?"↩️ مشتری بېرته عادي لېست ته راوګرځوه":"🗑 مشتری له لېسته حذف کړه";
+   btn.addEventListener("click",function(){archiveCustomerFromList(id);});
+   const first=detail.querySelector("button");
+   if(first)first.insertAdjacentElement("afterend",btn);else detail.insertBefore(btn,detail.firstChild);
+  }catch(e){console.warn("Customer list button recovery:",e);}
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ensureCustomerListButton);
+ const observer=new MutationObserver(ensureCustomerListButton);
+ function start(){if(document.body)observer.observe(document.body,{childList:true,subtree:true});ensureCustomerListButton();}
+ if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
