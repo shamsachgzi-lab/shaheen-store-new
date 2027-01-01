@@ -5556,7 +5556,7 @@ function renderCustomers(){
  const credit=visibleCustomerRecords.filter(c=>Number(c.debt)<0);
  const base=customerView==="archived"?visibleCustomerRecords:customerView==="active"?visibleActive:customerView==="old"?visibleOld:customerView==="monthly"?monthly:customerView==="credit"?credit:visibleCustomerRecords;
  const list=base.filter(c=>String(c.name).toLowerCase().includes(q)||String(c.father||"").toLowerCase().includes(q)||String(c.phone||"").includes(q)||String(c.village||"").toLowerCase().includes(q)||String(c.area||"").toLowerCase().includes(q));
- const titles={all:"ټول مشتریان",active:"اوسني مشتریان (چې دکان ته راځي)",old:"زاړه پوروړي",monthly:"میاشتني پیسې ورکوونکي مشتریان",credit:"اضافه پیسې لرونکي مشتریان",archived:"له لېسته لرې شوي مشتریان"};
+    const titles={all:"ټول مشتریان",active:"اوسني مشتریان (چې دکان ته راځي)",old:"زاړه پوروړي",monthly:"میاشتني پیسې ورکوونکي مشتریان",credit:"اضافه پیسې لرونکي مشتریان",archived:"له لېسته حذف شوي مشتریان"};
  document.getElementById("customerListTitle").textContent=titles[customerView];
  document.getElementById("customerListCount").textContent="("+list.length+")";
  document.getElementById("customerListTotal").textContent=money(debtOf(list));
@@ -5637,7 +5637,7 @@ function renderCustomerDetail(monthFilter="",archiveId="current",historyType="al
  document.getElementById("customersList").innerHTML=`
  <div class="customer-detail">
   <button class="gray" onclick="currentCustomerId='';renderCustomers()">← د مشتریانو لېست ته بېرته</button>
-  <button type="button" class="gray" style="width:100%;margin-top:8px" onclick="archiveCustomerFromList('${safe(c.id)}')">${c.archivedFromList===true?"↩️ مشتری بېرته عادي لېست ته راوګرځوه":"📦 مشتری له لېسته لرې کړه"}</button>
+  <button type="button" class="gray" style="width:100%;margin-top:8px" onclick="archiveCustomerFromList('${safe(c.id)}')">${c.archivedFromList===true?"↩️ مشتری بېرته عادي لېست ته راوګرځوه":"🗑 مشتری له لېسته حذف کړه"}</button>
   <div class="customer-detail-head">
    <small>د مشتری حساب</small><h3>${safe(c.name)}</h3>
    <div class="customer-contact">د پلار نوم: ${safe(c.father||"—")} · شمېره: ${safe(c.phone||"—")}<br>کلی: ${safe(c.village||"—")} · سیمه: ${safe(c.area||"—")}</div>
@@ -8911,8 +8911,8 @@ body.sale-modal-open{
    try{if(typeof originalCustomerRenderer==="function")originalCustomerRenderer.call(window);}catch(reportError){console.error("Customer reports render:",reportError);}
    const records=db.customers.filter(c=>c&&typeof c==="object");
    let view="all";try{if(typeof customerView!=="undefined")view=customerView;}catch(e){}
-   const active=records.filter(c=>(c.type||"active")!=="old"),old=records.filter(c=>c.type==="old"),monthly=records.filter(c=>c.monthlyPayer===true),credit=records.filter(c=>Number(c.debt)<0);
-   const debtOf=a=>a.reduce((n,c)=>n+(Number(c.debt)||0),0),el=id=>document.getElementById(id);
+    const visible=view==="archived"?records.filter(c=>c.archivedFromList===true):records.filter(c=>c.archivedFromList!==true);
+    const active=visible.filter(c=>(c.type||"active")!=="old"),old=visible.filter(c=>c.type==="old"),monthly=visible.filter(c=>c.monthlyPayer===true),credit=visible.filter(c=>Number(c.debt)<0);
    if(el("activeCustomerDebt"))el("activeCustomerDebt").textContent=money(debtOf(active));
    if(el("oldCustomerDebt"))el("oldCustomerDebt").textContent=money(debtOf(old));
    if(el("allCustomerDebt"))el("allCustomerDebt").textContent=money(debtOf(records));
@@ -8922,7 +8922,7 @@ body.sale-modal-open{
    const todayRows=receipts.filter(p=>String(p.date||"").slice(0,10)===todayKey),monthRows=receipts.filter(p=>String(p.date||"").slice(0,7)===monthKey);
    if(el("customerReceivedToday"))el("customerReceivedToday").textContent=money(sumRows(todayRows));
    if(el("customerReceivedMonth"))el("customerReceivedMonth").textContent=money(sumRows(monthRows));
-   const base=view==="active"?active:view==="old"?old:view==="monthly"?monthly:view==="credit"?credit:records,q=(el("customerSearch")?.value||"").trim().toLowerCase();
+    const base=view==="active"?active:view==="old"?old:view==="monthly"?monthly:view==="credit"?credit:visible,q=(el("customerSearch")?.value||"").trim().toLowerCase();
    const list=base.filter(c=>String(c.name||"").toLowerCase().includes(q)||String(c.father||"").toLowerCase().includes(q)||String(c.phone||"").includes(q)||String(c.village||"").toLowerCase().includes(q)||String(c.area||"").toLowerCase().includes(q));
    const titles={all:"ټول مشتریان",active:"اوسني مشتریان (چې دکان ته راځي)",old:"زاړه پوروړي",monthly:"میاشتني پیسې ورکوونکي مشتریان",credit:"اضافه پیسې لرونکي مشتریان"};
    if(el("customerListTitle"))el("customerListTitle").textContent=titles[view]||titles.all;
