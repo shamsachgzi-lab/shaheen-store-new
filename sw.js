@@ -1,5 +1,5 @@
-/* شاهین فروشگاه — نسخه ۲۴: خوندي پاڼه ژر ښکاره کړه، تازه نسخه شاته واخله */
-const CACHE_NAME = "shaheen-store-v24";
+/* شاهین فروشگاه — نسخه ۲۵: خوندي پاڼه ژر ښکاره کړه، تازه نسخه شاته واخله */
+const CACHE_NAME = "shaheen-store-v25";
 const APP_INDEX = new URL("./index.html", self.registration.scope);
 const CORE_FILES = ["./index.html", "./manifest.webmanifest"];
 
