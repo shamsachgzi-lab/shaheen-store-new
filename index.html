@@ -3638,9 +3638,9 @@ function decodeStoredDB(stored){
  const codes=[];for(let i=4;i+1<stored.length;i+=2)codes.push(stored.charCodeAt(i)*65536+stored.charCodeAt(i+1));
  if(!codes.length)return "";
  const dict=new Array(65536);for(let i=0;i<65536;i++)dict[i]=String.fromCharCode(i);
- let next=65536,w=dict[codes[0]],out=w;
- for(let i=1;i<codes.length;i++){const code=codes[i],entry=code<next?dict[code]:(code===next?w+w.charAt(0):null);if(entry===null||entry===undefined)throw new Error("د ذخیرې معلومات سم نه دي");out+=entry;dict[next++]=w+entry.charAt(0);w=entry;}
- return out;
+ let next=65536,w=dict[codes[0]],outParts=[w];
+ for(let i=1;i<codes.length;i++){const code=codes[i],entry=code<next?dict[code]:(code===next?w+w.charAt(0):null);if(entry===null||entry===undefined)throw new Error("د ذخیرې معلومات سم نه دي");outParts.push(entry);dict[next++]=w+entry.charAt(0);w=entry;}
+ return outParts.join("");
 }
 let STORAGE_LOAD_ERROR=null;
 let STORAGE_RECOVERY_ALLOWED=false;
