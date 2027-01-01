@@ -7357,7 +7357,7 @@ if(STORAGE_LOAD_ERROR){
 /* د آفلاین کار لپاره Service Worker ثبتول */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=23", { scope: "./", updateViaCache: "none" })
+    navigator.serviceWorker.register("./sw.js?v=24", { scope: "./", updateViaCache: "none" })
       .catch(error => console.warn("Offline mode registration failed:", error));
   });
 }
