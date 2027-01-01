@@ -1,6 +1,7 @@
-/* شاهین فروشگاه — د پرانیستلو لپاره خوندي آفلاین لومړیتوب */
-const CACHE_NAME = "shaheen-store-v21";
-const CORE_FILES = ["./", "./index.html", "./manifest.webmanifest"];
+/* شاهین فروشگاه — نسخه ۲۲: لومړی تازه پاڼه، که انټرنېټ نه وي خوندي پاڼه */
+const CACHE_NAME = "shaheen-store-v22";
+const APP_INDEX = new URL("./index.html", self.registration.scope);
+const CORE_FILES = ["./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -31,27 +32,30 @@ self.addEventListener("fetch", event => {
 
   if (request.mode === "navigate") {
     const appRoot = new URL("./", self.registration.scope);
-    const appIndex = new URL("./index.html", self.registration.scope);
     const isAppPage =
       url.pathname === appRoot.pathname ||
-      url.pathname === appIndex.pathname;
+      url.pathname === APP_INDEX.pathname;
 
-    // نور جلا پاڼې (لکه recovery-export.html) هېڅکله د index.html په نوم مه زېرمه کوه.
     if (!isAppPage) {
       event.respondWith(fetch(request));
       return;
     }
 
+    // د اپ اصلي پاڼه لومړی له شبکې تازه اخلي؛ که شبکه نه وي، خوندي نسخه کاروي.
     event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const savedPage = await cache.match(appIndex.href);
-      if (savedPage) return savedPage;
-
-      const response = await fetch(request);
-      if (response && response.ok) {
-        await cache.put(appIndex.href, response.clone());
+      try {
+        const response = await fetch(request, { cache: "no-store" });
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(APP_INDEX.href, response.clone());
+        }
+        return response;
+      } catch (error) {
+        const cache = await caches.open(CACHE_NAME);
+        const savedPage = await cache.match(APP_INDEX.href);
+        if (savedPage) return savedPage;
+        throw error;
       }
-      return response;
     })());
     return;
   }
